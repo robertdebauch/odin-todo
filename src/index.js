@@ -4,56 +4,62 @@ import { createApp } from "./app.js";
 // создаём конкретно приложение
 const todoApp = createApp();
 
-// затем создаём список задач
-const testTodoList = todoApp.createTodoList('Список дел');
-const todoListID = testTodoList.id;
+// новый механизм подписки
+todoApp.onChange(function() {
+    console.log('Фиксируем ИЗМЕНЕНИЕ!');
+    console.log('Перечисляем все списки: ', todoApp.getTodoListsData());
+});
 
-console.log(testTodoList.getTitle());
-todoApp.updateTodoListTitle(todoListID, 'Нет дел');
-console.log(testTodoList.getTitle());
-console.log(`Создали список задач с ID: ${todoListID}`);
+// новый список
+const fullTestListID = todoApp.createTodoList('Полный тест');
 
+const fullTodoID = todoApp.addTodoToList(fullTestListID, {
+    title: "Спроектировать архитектуру",
+    definition: "Продумать слои и контракты",
+    priority: true,
+    dueDate: "2026-12-31",
+    notes: "Не забыть про observers",
+    completed: false,
+});
 
-todoApp.createTodoList('Второй список');
-console.log('ПРОВЕРКА ПОЛЕЙ СПИСКОВ: ', todoApp.getTodoListFields());
+console.log("Полная задача создана, ID:", fullTodoID);
 
+// Добавим три чекбокса
+todoApp.addCheckboxToTodoInList(fullTestListID, fullTodoID, "Выбрать паттерн");
+todoApp.addCheckboxToTodoInList(fullTestListID, fullTodoID, "Написать связки");
+todoApp.addCheckboxToTodoInList(fullTestListID, fullTodoID, "Проверить крайние случаи");
 
-const newTodo = todoApp.addTodoToList(
-    todoListID,
-    {
-        title: "Придумать название задачи",
-        definition: "Подробное описание задачи? Нет, лучше кратко и по делу?",
-        priority: true,
-        notes: "В пометках я пишу что-то, о чем решил не писать в описании?",
-        dueDate: '2026-07-05'
-    }
-);
+let fullData = todoApp.getTodoListsData(fullTestListID);
+console.log("Данные полной задачи: ", fullData.todos[0]);
 
-if (newTodo) {
-    const todoID = newTodo.id;
+const checklist = fullData.todos[0].checklist;
+console.log("Количество чекбоксов: ", checklist.length);
+console.log("Первый чекбокс: ", checklist[0]);
 
-    console.log(`Добавили задачу с ID: ${todoID}`);
+// Переключим первый чекбокс
+const firstCheckboxID = checklist[0].id;
+todoApp.toggleCheckboxInTodoList(fullTestListID, fullTodoID, firstCheckboxID);
+fullData = todoApp.getTodoListsData(fullTestListID);
+console.log("После переключения первого чекбокса, его checked: ", fullData.todos[0].checklist[0].checked);
 
-    newTodo.addCheckbox('Проверить, работает новая структура кода');
-    console.log('Выводим всю информацию по задаче, включая чексбокс: ', newTodo.getTodoData());
+// Обновим задачу
+todoApp.updateTodoInList(fullTestListID, fullTodoID, {
+    title: "Архитектура спроектирована!",
+    priority: false,
+    dueDate: "2027-01-15",
+    notes: "Добавлен метод updateTodoInList",
+});
 
-    todoApp.toggleTodoInList(todoListID, todoID);
-}
+fullData = todoApp.getTodoListsData(fullTestListID);
+const updatedTodo = fullData.todos[0];
+console.log("После обновления:");
+console.log(" - title:", updatedTodo.title);
+console.log(" - priority:", updatedTodo.priority);
+console.log(" - dueDate:", updatedTodo.dueDate); // проверяем библиотеку дат
+console.log(" - notes:", updatedTodo.notes);
+console.log(" - чекбоксы остались:", updatedTodo.checklist.length);
 
-console.log('Глобальная проверка списка в приложении: ', todoApp.getTodoListFields());
+// статус завершения на месте?
+console.log(" - completed:", updatedTodo.completed);
 
-todoApp.removeTodoList(todoListID);
-
-console.log('Глобальная проверка списка в приложении: ', todoApp.getTodoListFields());
-
-const badTodo = todoApp.addTodoToList(
-    todoListID,
-    {
-        title: " ",
-        definition: "Я это не увижу, если ошибка сработает",
-    }
-);
-
-if (badTodo) {
-    console.log(badTodo.getTodoData());
-}
+console.log("РАСШИРЕННЫЙ ТЕСТ ЗАВЕРШЁН");

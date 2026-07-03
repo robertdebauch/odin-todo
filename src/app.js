@@ -2,72 +2,124 @@ import { createToDoList } from "./todoList.js";
 
 export function createApp() {
     const todoLists = [];
+    const listeners = [];
 
-    const todoListTargetFinder = (todoList, id) => todoList.id === id;
-
-    function getTodoList(todoListID) {
-        return todoLists.find(todoList => todoList.id === todoListID) || null;
-    };
-
-    function executeWithTodoList(todoListID, execution) {
-        const todoList = getTodoList(todoListID);
-
-        if (todoList) {
-            return execution(todoList);
-        } else {
-            console.log(`Список с ID ${todoListID} НЕ НАЙДЕН`);
-            return null;
-        }
+    function notify() {
+        listeners.forEach(function (listenerFunction) {
+            listenerFunction();
+        });
     }
 
+    function findTodoListByID(todoListID) {
+        return todoLists.find(function (todoList) {
+            return todoList.id === todoListID;
+        }) || null; // а надо ли?
+    }
 
     return {
-        getTodoList,
 
         createTodoList(title) {
 
+            // если title не соответствует условиям
+            if (!title || title.trim() === "") {
+                return null;
+            }
+
             const newTodoList = createToDoList(title);
 
+            newTodoList.onChange(notify);
             todoLists.push(newTodoList);
-
-            return newTodoList;
+            notify();
+            return newTodoList.id;
 
         },
 
         removeTodoList(todoListID) {
-            const index = todoLists.findIndex(item => todoListTargetFinder(item, todoListID));
+            const index = todoLists.findIndex(function (todoList) {
+                return todoList.id === todoListID;
+            });
 
             if (index !== -1) {
                 todoLists.splice(index, 1);
+                notify();
             }
         },
 
         addTodoToList(todoListID, todoFields) {
-            return executeWithTodoList(todoListID, function (todoList) {
-                return todoList.addTodo(todoFields);
-            });
-        },
+            const todoList = findTodoListByID(todoListID);
 
-        updateTodoListTitle(todoListID, newTitle) {
-            executeWithTodoList(todoListID, function (todoList) {
-                return todoList.updateTitle(newTitle);
-            });
-        },
-
-        toggleTodoInList(todoListID, todoID) {
-            executeWithTodoList(todoListID, function (todoList) {
-                todoList.toggleTodo(todoID);
-            });
+            if (todoList) {
+                const todoID = todoList.addTodo(todoFields);
+                // notify вызывается из todoList.js
+                return todoID;
+            }
+            return null;
         },
 
         removeTodoFromList(todoListID, todoID) {
-            executeWithTodoList(todoListID, function (todoList) {
+            const todoList = findTodoListByID(todoListID);
+            if (todoList) {
                 todoList.removeTodo(todoID);
-            });
+                // notify вызывается из todoList.js
+            }
         },
 
-        getTodoListFields() {
-            return todoLists.map(todoList => {
+        toggleTodoInList(todoListID, todoID) {
+            const todoList = findTodoListByID(todoListID);
+            if (todoList) {
+                todoList.toggleTodo(todoID);
+                // notify вызывается из todoList.js
+            }
+        },
+
+        updateTodoInList(todoListID, todoID, newFields) {
+            const todoList = findTodoListByID(todoListID);
+            if (todoList) {
+                todoList.updateTodo(todoID, newFields);
+                // notify вызывается из todoList.js
+            }
+        },
+
+        updateTodoListTitle(todoListID, newTitle) {
+            const todoList = findTodoListByID(todoListID);
+            if (todoList) {
+                todoList.updateTitle(newTitle);
+            }
+        },
+
+        addCheckboxToTodoInList(todoListID, todoID, text) {
+            const todoList = findTodoListByID(todoListID);
+            if (todoList) {
+                todoList.addCheckboxToTodo(todoID, text);
+            }
+        },
+
+        removeCheckboxFromTodoInList(todoListID, todoID, checkboxID) {
+            const todoList = findTodoListByID(todoListID);
+            if (todoList) {
+                todoList.removeCheckboxFromTodo(todoID, checkboxID);
+            }
+        },
+
+        // непонятно, надо ли
+        toggleCheckboxInTodoList(todoListID, todoID, checkboxID) {
+            const todoList = findTodoListByID(todoListID);
+            if (todoList) {
+                todoList.toggleCheckboxInTodo(todoID, checkboxID);
+            }
+        },
+
+        getTodoListsData(todoListID) {
+            if (todoListID) {
+                const todoList = findTodoListByID(todoListID);
+                if (todoList) {
+                    return todoList.getTodoListData();
+                } else {
+                    return null;
+                }
+            }
+
+            return todoLists.map(function (todoList) {
                 return {
                     id: todoList.id,
                     title: todoList.getTitle()
@@ -75,13 +127,8 @@ export function createApp() {
             });
         },
 
-        getTodoListFieldsByID(todoListID) {
-            return executeWithTodoList(todoListID, function (todoList) {
-                return {
-                    id: todoList.id,
-                    title: todoList.getTitle()
-                };
-            });
-        }
-    }
+        onChange(listenerFunction) {
+            listeners.push(listenerFunction);
+        },
+    };
 }

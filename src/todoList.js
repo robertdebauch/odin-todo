@@ -1,16 +1,22 @@
 import { createToDoItem } from "./todo.js";
 
-// работа по конкретному списку задач
 export function createToDoList(initialTitle) {
     const todos = [];
-    
+    const listeners = [];
+
     const id = crypto.randomUUID();
     let currentTitle = initialTitle;
-    
-    const todoTargetFinder = (todo, id) => todo.id === id;
-    
+
+    function notify() {
+        listeners.forEach(function (listenerFunction) {
+            listenerFunction();
+        });
+    }
+
+    const todoTargetFinder = (todo, todoID) => todo.id === todoID;
+
     return {
-        id, 
+        id,
 
         getTitle() {
             return currentTitle;
@@ -19,34 +25,85 @@ export function createToDoList(initialTitle) {
         updateTitle(newTitle) {
             if (newTitle && newTitle.trim() !== "") {
                 currentTitle = newTitle.trim();
+                notify();
             }
         },
-        
+
         addTodo(fields) {
             const newTodo = createToDoItem(fields); // работает по всем полям
             todos.push(newTodo);
-
-            return newTodo;
+            notify();
+            return newTodo.id;
         },
 
-        getTodos() {
-            return [...todos];
-        },
-
-        removeTodo(id) {
-            const index = todos.findIndex(item => todoTargetFinder(item, id));
+        removeTodo(todoID) {
+            const index = todos.findIndex(item => todoTargetFinder(item, todoID));
 
             if (index !== -1) {
                 todos.splice(index, 1); // простое удаление
-            } 
+                notify();
+            }
         },
 
-        toggleTodo(id) {
-            const foundTodo = todos.find(item => todoTargetFinder(item, id));
+        toggleTodo(todoID) {
+            const foundTodo = todos.find(item => todoTargetFinder(item, todoID));
 
             if (foundTodo) {
-                foundTodo.toggleStatus();
-            } 
+                foundTodo.toggleTodoStatus();
+                notify();
+            }
+        },
+
+        updateTodo(todoID, newFields) {
+            const foundTodo = todos.find(item => todoTargetFinder(item, todoID));
+            if (foundTodo) {
+                foundTodo.updateTodo(newFields);
+                notify();
+            }
+        },
+
+        addCheckboxToTodo(todoID, text) {
+            const foundTodo = todos.find(item => todoTargetFinder(item, todoID));
+
+            if (foundTodo) {
+                foundTodo.addCheckbox(text);
+                notify();
+            }
+        },
+
+        removeCheckboxFromTodo(todoID, checkboxID) {
+            const foundTodo = todos.find(item => todoTargetFinder(item, todoID));
+
+            if (foundTodo) {
+                foundTodo.removeCheckbox(checkboxID);
+                notify();
+            }
+        },
+
+        toggleCheckboxInTodo(todoID, checkboxID) {
+            const foundTodo = todos.find(item => todoTargetFinder(item, todoID));
+            if (foundTodo) {
+                foundTodo.toggleSpecificCheckbox(checkboxID);
+                notify();
+            }
+        },
+
+        // решил не выдавать ничего наружу
+        // getTodos() {
+        //     return [...todos];
+        // },
+
+        getTodoListData() {
+            return {
+                id,
+                title: currentTitle,
+                todos: todos.map(todo => todo.getTodoData()),
+            }
+        },
+
+        onChange(listenerFunction) {
+            listeners.push(listenerFunction);
         }
+
     };
 }

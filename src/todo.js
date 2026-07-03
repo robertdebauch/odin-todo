@@ -18,8 +18,8 @@ export function createToDoItem(fields) {
     const todoData = {
         title: fields.title.trim(),
         definition: fields.definition || "",
-        priority:  fields.priority || false,
-        dueDate:  parsedDueDate,
+        priority: fields.priority ?? false,
+        dueDate: parsedDueDate,
         notes: fields.notes || "",
         completed: false,
         checklist: [],
@@ -29,24 +29,54 @@ export function createToDoItem(fields) {
         id,
 
         getTodoData() {
-            return { ...todoData };
+            return {
+                title: todoData.title,
+                definition: todoData.definition,
+                priority: todoData.priority,
+                dueDate: todoData.dueDate,
+                notes: todoData.notes,
+                completed: todoData.completed,
+                checklist: todoData.checklist.map(function (checkbox) {
+                    return checkbox.getCheckListData();
+                }),
+            };
         },
 
-        update(newFields) {
-            Object.assign(todoData, newFields);
+        updateTodo(newFields) {
+            if (newFields.title !== undefined) {
+                todoData.title = newFields.title.trim();
+            }
+            if (newFields.definition !== undefined) {
+                todoData.definition = newFields.definition;
+            }
+            if (newFields.priority !== undefined) {
+                todoData.priority = newFields.priority;
+            }
+            if (newFields.dueDate !== undefined) {
+                if (newFields.dueDate) {
+                    todoData.dueDate = parseISO(newFields.dueDate);
+                } else {
+                    todoData.dueDate = null;
+                }
+            }
+            if (newFields.notes !== undefined) {
+                todoData.notes = newFields.notes;
+            }
+            if (newFields.completed !== undefined) {
+                todoData.completed = newFields.completed;
+            }
         },
 
-        checkStatus() {
-            return todoData.completed;
-        },
+        // checkStatus() {
+        //     return todoData.completed; <- можно и так ссылаться, переписать в todoList.js
+        // },
 
-        toggleStatus() {
+        toggleTodoStatus() {
             todoData.completed = !todoData.completed;
         },
 
         addCheckbox(text) {
             const newCheckbox = createChecklistItem(text);
-        
             todoData.checklist.push(newCheckbox);
         },
 
@@ -54,11 +84,11 @@ export function createToDoItem(fields) {
             todoData.checklist = todoData.checklist.filter(item => item.id !== checkboxID);
         },
 
-        fillCheckbox(checkboxID) {
+        toggleSpecificCheckbox(checkboxID) {
             const checkbox = todoData.checklist.find(item => item.id === checkboxID);
 
-            if(checkbox) {
-                checkbox.checked = !checkbox.checked;
+            if (checkbox) {
+                checkbox.toggleCheckbox();
             }
         }
 

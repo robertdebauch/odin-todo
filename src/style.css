@@ -1,3 +1,60 @@
+@font-face {
+  font-family: 'PPMori';
+  src: url('./fonts/PPMori-Extralight.woff2') format('woff2'),
+    url('./fonts/PPMori-Extralight.woff') format('woff');
+  font-weight: 100;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'PPMori';
+  src: url('./fonts/PPMori-Regular.woff2') format('woff2'),
+    url('./fonts/PPMori-Regular.woff') format('woff');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'PPMori';
+  src: url('./fonts/PPMori-Semibold.woff2') format('woff2'),
+    url('./fonts/PPMori-Semibold.woff') format('woff');
+  font-weight: 700;
+  font-style: normal;
+}
+
+:root {
+  --light-1: #ECEDF8;
+  --light-2: #D9DBF1;
+  --blue-darker: #27058B;
+  --blue-main: #3709CB;
+  --blue-medium: #7155D9;
+  --blue-light: #A598E5;
+  --blue-lighter: #C9C7ED;
+  --accent: #D0EFB1;
+
+  --step-1: 5px;
+  --step-2: 10px;
+  --step-3: 15px;
+  --step-4: 20px;
+}
+
 body {
-    background-color: blue;
+  font-family: 'PPMori', Arial, Helvetica, sans-serif;
+  background-color: var(--light-1);
+}
+
+#app {
+  background-color: var(--light-2);
+  margin: 0 auto;
+  margin-top: calc(var(--step-4) * 4);
+  width: 1440px;
+  height: 1024px;
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: var(--step-4);
+}
+
+#main-content {
+  background-color: var(--light-2);
+  grid-column: 3 / 8;
 }

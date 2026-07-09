@@ -14,4 +14,26 @@ initUI(todoApp);
     };
 })();
 
-// renderDefaultList();
+(function renderDefaultList(title = 'Мои задачи') {
+    if (todoApp.getTodoListsData().length === 1) {
+        todoApp.createTodoList(title);
+    };
+})();
+
+(function renderDefaultList(title = 'Мои задачи') {
+    if (todoApp.getTodoListsData().length === 2) {
+        todoApp.createTodoList(title);
+    };
+})();
+
+(function renderDefaultList(title = 'Мои задачи') {
+    if (todoApp.getTodoListsData().length === 3) {
+        todoApp.createTodoList(title);
+    };
+})();
+
+(function renderDefaultList(title = 'Мои задачи') {
+    if (todoApp.getTodoListsData().length === 4) {
+        todoApp.createTodoList(title);
+    };
+})();

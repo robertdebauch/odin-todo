@@ -1,5 +1,6 @@
 import { renderActionButton } from './button.js';
 import addIcon from './icons/add_ICON.svg';
+import emptyTask from './img/empty_task.svg';
 import placeholderImage from './img/placeholder.png';
 
 export function renderMainContent(main, todoListsData, app) {
@@ -27,15 +28,29 @@ function renderListElement(todoListData, app) {
     const listElement = document.createElement('div');
     listElement.classList.add('list-element');
 
-    const listHeader = document.createElement('h2');
-    listHeader.textContent = todoListData.title;
+    const listHeader = document.createElement('div');
+    listHeader.classList.add('list-header');
+
+    const listHeaderText = document.createElement('h2');
+    listHeaderText.textContent = todoListData.title;
+
+    const editListButton = new Image();
+    editListButton.src = addIcon;
+
+    const deleteListButton = new Image();
+    deleteListButton.src = addIcon;
+
+    const listButtonPanel = document.createElement('div');
+    listButtonPanel.classList.add('list-button-panel');
+
+    listButtonPanel.append(editListButton, deleteListButton);
+
+    listHeader.append(listHeaderText, listButtonPanel);
 
     const addTaskButton = renderPoorAddTaskButton();
 
     const tasksContainer = document.createElement('div');
     tasksContainer.classList.add('tasks-container');
-
-    listElement.append(listHeader, tasksContainer, addTaskButton);
 
 
     if (todoListData.todos.length === 0) {
@@ -43,7 +58,11 @@ function renderListElement(todoListData, app) {
         tasksContainer.appendChild(emptyElement);
     }
 
-    listElement.append(listHeader, tasksContainer, addTaskButton);
+    const tasksWrapper = document.createElement('div');
+    tasksWrapper.classList.add('tasks-wrapper');
+    tasksWrapper.append(addTaskButton, tasksContainer);
+
+    listElement.append(listHeader, tasksWrapper);
     return listElement;
 }
 
@@ -65,7 +84,7 @@ function renderEmptyListsGrid() {
     placeholderButton.classList.add('lists-placeholder-button');
 
     placeholderInfo.append(placeholderText, placeholderButton);
-    listsPlaceholder.append(listsPlaceholderImage, placeholderInfo);
+    listsPlaceholder.append(placeholderInfo, listsPlaceholderImage);
 
     return listsPlaceholder;
 }
@@ -75,17 +94,21 @@ function renderEmptyListItem() {
     tasksPlaceholder.classList.add('tasks-placeholder');
 
     const tasksPlaceholderImage = new Image();
-    tasksPlaceholderImage.src = placeholderImage;
+    tasksPlaceholderImage.src = emptyTask;
     tasksPlaceholderImage.classList.add('tasks-placeholder-img');
 
     const placeholderInfo = document.createElement('div');
+
     const placeholderText = document.createElement('span');
+    placeholderText.classList.add('tasks-placeholder-text');
     placeholderText.textContent = "Задач нет, создайте первую";
 
-    const placeholderButton = renderActionButton('Добавить задачу');
-    placeholderButton.classList.add('tasks-placeholder-button');
+    // const placeholderButton = renderActionButton('Добавить задачу');
+    // placeholderButton.classList.add('tasks-placeholder-button');
 
-    placeholderInfo.append(placeholderText, placeholderButton);
+    // placeholderInfo.append(placeholderText, placeholderButton);
+    
+    placeholderInfo.append(placeholderText);
     tasksPlaceholder.append(tasksPlaceholderImage, placeholderInfo);
 
     return tasksPlaceholder;

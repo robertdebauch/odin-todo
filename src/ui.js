@@ -2,6 +2,7 @@ import { createSidebarStructure, updateSidebarData } from './sidebar.js';
 import { renderMainContent } from './main-content.js';
 import { renderActionButton } from './button.js';
 import './sidebar.css';
+import './main-content.css';
 
 import addIcon from './icons/add_ICON.svg';
 

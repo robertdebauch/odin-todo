@@ -2,6 +2,7 @@ import addIcon from './icons/add_ICON.svg';
 
 export function renderActionButton(text) {
     const actionButton = document.createElement('div');
+    actionButton.classList.add('btn');
     actionButton.classList.add('action-btn');
 
     const buttonText = document.createElement('span');

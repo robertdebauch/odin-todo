@@ -1,3 +1,7 @@
+/* .btn {
+
+} */
+
 .action-btn {
   display: flex;
   gap: var(--step-2);
@@ -36,4 +40,8 @@
 .poor-btn:hover {
   color: var(--blue-darker);
   gap: var(--step-2);
+}
+
+.tasks-wrapper > .poor-btn {
+  padding: 0;
 }

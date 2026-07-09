@@ -54,7 +54,6 @@ body {
   gap: var(--step-4);
 }
 
-#main-content {
-  background-color: var(--light-2);
-  grid-column: 3 / 8;
+img {
+  pointer-events: none;
 }

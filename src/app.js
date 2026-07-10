@@ -1,4 +1,4 @@
-import { createToDoList } from "./todoList.js";
+import { createToDoList } from "./core/todoList.js";
 
 export function createApp() {
     const todoLists = [];

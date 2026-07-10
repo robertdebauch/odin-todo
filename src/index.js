@@ -1,7 +1,7 @@
-import "./style.css";
-import './buttons.css';
+import "./styles/style.css";
+import './styles/buttons.css';
 import { createApp } from "./app.js";
-import { initUI } from "./ui.js";
+import { initUI } from "./ui/ui.js";
 
 // создаём конкретно приложение
 const todoApp = createApp();

@@ -1,4 +1,4 @@
-import addIcon from './icons/add_ICON.svg';
+import addIcon from '../icons/add_ICON.svg';
 
 export function renderActionButton(text) {
     const actionButton = document.createElement('div');

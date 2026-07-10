@@ -1,7 +1,7 @@
 import { renderActionButton } from './button.js';
-import addIcon from './icons/add_ICON.svg';
-import emptyTask from './img/empty_task.svg';
-import placeholderImage from './img/placeholder.png';
+import addIcon from '../icons/add_ICON.svg';
+import emptyTask from '../img/empty_task.svg';
+import placeholderImage from '../img/placeholder.png';
 
 export function renderMainContent(main, todoListsData, app) {
     main.innerHTML = "";
@@ -49,13 +49,34 @@ function renderListElement(todoListData, app) {
 
     const addTaskButton = renderPoorAddTaskButton();
 
+    addTaskButton.addEventListener('click', getTodoNameFromUser)
+
+    function getTodoNameFromUser() {
+        let input = prompt('Введите название задачи');
+
+        if (input === null || input.trim() === "") {
+            alert('Название не может быть пустым!');
+        } else {
+            try {
+                app.addTodoToList(todoListData.id, { title: input });
+                console.log('Задача добавлена. Текущие данные:', app.getTodoListsData(todoListData.id));
+            } catch (error) {
+                alert('Ошибка при добавлении задачи: ' + error.message);
+            }
+        }
+    }
+
     const tasksContainer = document.createElement('div');
     tasksContainer.classList.add('tasks-container');
 
-
-    if (todoListData.todos.length === 0) {
-        const emptyElement = renderEmptyListItem();
-        tasksContainer.appendChild(emptyElement);
+    if (todoListData.todos.length > 0) {
+        todoListData.todos.forEach(function (todo) {
+            const todoElement = renderTodoItem(todo);
+            tasksContainer.appendChild(todoElement);
+        });
+    } else {
+        const emptyTask = renderEmptyListItem();
+        tasksContainer.appendChild(emptyTask);
     }
 
     const tasksWrapper = document.createElement('div');
@@ -64,6 +85,21 @@ function renderListElement(todoListData, app) {
 
     listElement.append(listHeader, tasksWrapper);
     return listElement;
+}
+
+// доработать в будущем, пока просто базовая задача
+function renderTodoItem(todoData) {
+    const todoItem = document.createElement('div');
+
+    const checkbox = document.createElement('input');
+    checkbox.type = 'checkbox';
+    checkbox.checked = todoData.completed;
+
+    const title = document.createElement('span');
+    title.textContent = todoData.title;
+
+    todoItem.append(checkbox, title);
+    return todoItem;
 }
 
 // почти одинаковые функции, можно параметрами
@@ -107,7 +143,7 @@ function renderEmptyListItem() {
     // placeholderButton.classList.add('tasks-placeholder-button');
 
     // placeholderInfo.append(placeholderText, placeholderButton);
-    
+
     placeholderInfo.append(placeholderText);
     tasksPlaceholder.append(tasksPlaceholderImage, placeholderInfo);
 

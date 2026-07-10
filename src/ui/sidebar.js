@@ -1,6 +1,6 @@
 import { renderActionButton } from './button.js';
-import appLogo from './todo_app_logo.svg';
-import addIcon from './icons/add_ICON.svg';
+import appLogo from '../todo_app_logo.svg';
+import addIcon from '../icons/add_ICON.svg';
 
 export function createSidebarStructure(sidebar, app) {
     sidebar.innerHTML = "";

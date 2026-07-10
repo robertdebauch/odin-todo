@@ -1,23 +1,23 @@
 @font-face {
   font-family: 'PPMori';
-  src: url('./fonts/PPMori-Extralight.woff2') format('woff2'),
-    url('./fonts/PPMori-Extralight.woff') format('woff');
+  src: url('../fonts/PPMori-Extralight.woff2') format('woff2'),
+    url('../fonts/PPMori-Extralight.woff') format('woff');
   font-weight: 100;
   font-style: normal;
 }
 
 @font-face {
   font-family: 'PPMori';
-  src: url('./fonts/PPMori-Regular.woff2') format('woff2'),
-    url('./fonts/PPMori-Regular.woff') format('woff');
+  src: url('../fonts/PPMori-Regular.woff2') format('woff2'),
+    url('../fonts/PPMori-Regular.woff') format('woff');
   font-weight: 400;
   font-style: normal;
 }
 
 @font-face {
   font-family: 'PPMori';
-  src: url('./fonts/PPMori-Semibold.woff2') format('woff2'),
-    url('./fonts/PPMori-Semibold.woff') format('woff');
+  src: url('../fonts/PPMori-Semibold.woff2') format('woff2'),
+    url('../fonts/PPMori-Semibold.woff') format('woff');
   font-weight: 700;
   font-style: normal;
 }

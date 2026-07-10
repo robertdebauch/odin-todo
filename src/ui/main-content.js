@@ -71,7 +71,19 @@ function renderListElement(todoListData, app) {
 
     if (todoListData.todos.length > 0) {
         todoListData.todos.forEach(function (todo) {
-            const todoElement = renderTodoItem(todo);
+
+            function handleToggle() {
+                console.log('Клик по чекбоксу! listID:', todoListData.id, 'todoID:', todo.id);
+                app.toggleTodoInList(todoListData.id, todo.id);
+                console.log('После toggleTodoInList. Новое состояние задачи:',
+                    app.getTodoListsData(todoListData.id).todos.find(t => t.id === todo.id)
+                );
+            }
+
+            const todoElement = renderTodoItem(todo, {
+                onToggle: handleToggle
+            });
+
             tasksContainer.appendChild(todoElement);
         });
     } else {
@@ -88,15 +100,23 @@ function renderListElement(todoListData, app) {
 }
 
 // доработать в будущем, пока просто базовая задача
-function renderTodoItem(todoData) {
+function renderTodoItem(todoData, callbacks) {
     const todoItem = document.createElement('div');
+    todoItem.classList.add('todo-item');
 
     const checkbox = document.createElement('input');
     checkbox.type = 'checkbox';
     checkbox.checked = todoData.completed;
 
+    checkbox.addEventListener('change', callbacks.onToggle);
+
     const title = document.createElement('span');
     title.textContent = todoData.title;
+    title.classList.add('todo-title');
+
+    if (todoData.completed) {
+        todoItem.classList.add("completed");
+    }
 
     todoItem.append(checkbox, title);
     return todoItem;

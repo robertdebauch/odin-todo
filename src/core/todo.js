@@ -30,6 +30,7 @@ export function createToDoItem(fields) {
 
         getTodoData() {
             return {
+                id,
                 title: todoData.title,
                 definition: todoData.definition,
                 priority: todoData.priority,

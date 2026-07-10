@@ -131,3 +131,10 @@
   color: var(--blue-main);
   font-size: var(--step-3);
 }
+
+/* todo */
+
+.todo-item.completed .todo-title {
+  text-decoration: line-through;
+  color: var(--blue-darker);
+}

@@ -8,32 +8,23 @@ const todoApp = createApp();
 initUI(todoApp);
 
 // добавляем дефолтный список
-(function renderDefaultList(title = 'Мои задачи') {
-    if (todoApp.getTodoListsData().length === 0) {
-        todoApp.createTodoList(title);
-    };
-})();
+function captureDefaultListID(title = 'Мои задачи') {
+    const lists = todoApp.getTodoListsData();
+    
+    if (lists.length === 0) {
+        return todoApp.createTodoList(title);
+    } else {
+        return lists[0].id;
+    }
+};
 
-(function renderDefaultList(title = 'Мои задачи') {
-    if (todoApp.getTodoListsData().length === 1) {
-        todoApp.createTodoList(title);
-    };
-})();
+const defaultListID = captureDefaultListID();
 
-(function renderDefaultList(title = 'Мои задачи') {
-    if (todoApp.getTodoListsData().length === 2) {
-        todoApp.createTodoList(title);
-    };
-})();
-
-(function renderDefaultList(title = 'Мои задачи') {
-    if (todoApp.getTodoListsData().length === 3) {
-        todoApp.createTodoList(title);
-    };
-})();
-
-(function renderDefaultList(title = 'Мои задачи') {
-    if (todoApp.getTodoListsData().length === 4) {
-        todoApp.createTodoList(title);
-    };
-})();
+todoApp.addTodoToList(defaultListID, {
+    title: "Полное название задачи",
+    definition: "Подробное описание задачи. Такое, чтобы было несколько строк",
+    priority: true,
+    dueDate: '2026-07-12',
+    notes: "Дополнительные пометки по задаче. Но надо ли?",
+    checklist: [],
+});

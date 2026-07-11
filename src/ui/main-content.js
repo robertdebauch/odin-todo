@@ -1,4 +1,7 @@
 import { renderActionButton } from './button.js';
+
+import { formatDueDate, tooLate } from "../formatters.js";
+
 import addIcon from '../icons/add_ICON.svg';
 import emptyTask from '../img/empty_task.svg';
 import placeholderImage from '../img/placeholder.png';
@@ -80,8 +83,15 @@ function renderListElement(todoListData, app) {
                 );
             }
 
+            function handlePriority() {
+                app.updateTodoInList(todoListData.id, todo.id, {
+                    priority: !todo.priority
+                });
+            }
+
             const todoElement = renderTodoItem(todo, {
-                onToggle: handleToggle
+                onToggle: handleToggle,
+                onPriority: handlePriority,
             });
 
             tasksContainer.appendChild(todoElement);
@@ -118,7 +128,69 @@ function renderTodoItem(todoData, callbacks) {
         todoItem.classList.add("completed");
     }
 
-    todoItem.append(checkbox, title);
+    const definition = document.createElement('div');
+    definition.classList.add('todo-definition');
+
+    let definitionText = '';
+
+    const notes = document.createElement('div');
+    notes.classList.add('todo-notes');
+    notes.textContent = ''; // ?
+
+
+    if (todoData.definition) {
+        definitionText += todoData.definition + " ";
+    }
+
+    definition.textContent = definitionText.trim();
+
+    if (todoData.notes) {
+        notes.textContent = todoData.notes;
+        definition.appendChild(notes);
+    }
+
+    const dateInformation = document.createElement('div');
+    dateInformation.classList.add('todo-date-container');
+
+    if (todoData.dueDate) {
+        const calendarIcon = new Image();
+        calendarIcon.src = addIcon;
+        calendarIcon.classList.add('calendar-icon');
+
+        const dueDateElement = document.createElement('span');
+        dueDateElement.classList.add('todo-date');
+        dueDateElement.textContent = formatDueDate(todoData.dueDate);
+        if (tooLate(todoData.dueDate) && !todoData.completed) {
+            dueDateElement.classList.add('too-late');
+        }
+        dateInformation.append(calendarIcon, dueDateElement);
+    }
+
+    const priorityElement = new Image();
+    priorityElement.src = addIcon;
+    priorityElement.classList.add('todo-priority');
+    priorityElement.classList.add('priority-inactive');
+
+    if (todoData.priority) {
+        priorityElement.classList.remove('priority-inactive');
+        priorityElement.classList.add('priority-active')
+    } else {
+        priorityElement.classList.add('priority-inactive');
+        priorityElement.classList.remove('priority-active')
+    }
+
+    priorityElement.addEventListener('click', callbacks.onPriority);
+
+    if (todoData.checklist && todoData.checklist.length > 0) {
+        // позже
+    }
+
+    const todoBase = document.createElement('div');
+    todoBase.id = 'todo-base';
+
+    todoBase.append(title, definition, dateInformation);
+
+    todoItem.append(checkbox, todoBase, priorityElement);
     return todoItem;
 }
 

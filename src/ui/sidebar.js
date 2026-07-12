@@ -1,6 +1,6 @@
 import { renderActionButton } from './button.js';
 import appLogo from '../todo_app_logo.svg';
-import addIcon from '../icons/add_ICON.svg';
+import { icons, createIcon } from './icons.js';
 
 export function createSidebarStructure(sidebar, app) {
     sidebar.innerHTML = "";
@@ -36,8 +36,9 @@ export function createSidebarStructure(sidebar, app) {
     const listsBody = document.createElement('div');
     listsBody.id = "lists-body";
 
-    const collapseButton = new Image();
-    collapseButton.src = addIcon; // TEMP! Позже добавить остальные иконки
+    const collapseButton = createIcon(
+        icons.collapseLists, 'Collapse lists', 'app-icon collapse-lists-icon'
+    );
 
     listsHeader.append(listsHeading, collapseButton);
     listsBody.append(listsHeader, listsContainer);
@@ -45,7 +46,7 @@ export function createSidebarStructure(sidebar, app) {
     // добавляем список кнопкой
     const addListButton = renderAddListButton();
     // обрабатываем события
-    addListButton.addEventListener('click', function() {
+    addListButton.addEventListener('click', function () {
         const title = prompt('Название списка: ');
         if (title && title.trim() !== '') {
             app.createTodoList(title.trim());
@@ -85,8 +86,9 @@ function renderAddListButton() {
     const buttonText = document.createElement('span');
     buttonText.textContent = 'Добавить список';
 
-    const buttonIcon = new Image();
-    buttonIcon.src = addIcon; // другая иконка
+    const buttonIcon = createIcon(
+        icons.poorAddIcon, 'Add List Icon', 'app-icon poor-add-list'
+    );
 
     button.append(buttonIcon, buttonText);
 
@@ -96,8 +98,12 @@ function renderAddListButton() {
 function renderListItem(title) {
     const list = document.createElement('div');
     list.classList.add('list-item');
-    const checkIcon = new Image();
-    checkIcon.src = addIcon;
+    const checkIcon = createIcon(
+        icons.listCheckboxEmpty, 'Empty Checklist Icon', 'app-icon check-list-icon'
+    );
+
+    // здесь надо как-то интегрировать unchecked и checked 
+
     const listTitle = document.createElement('div');
 
     // createTodoList(title); забыл как!

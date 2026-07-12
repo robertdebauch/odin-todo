@@ -3,7 +3,8 @@ import { renderMainContent } from './main-content.js';
 import '../styles/sidebar.css';
 import '../styles/main-content.css';
 
-import addIcon from '../icons/add_ICON.svg';
+
+// import { icons, createIcon } from './icons.js';
 
 export function initUI(app) {
     const appContainer = document.querySelector('#app');

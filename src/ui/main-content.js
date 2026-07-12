@@ -2,9 +2,10 @@ import { renderActionButton } from './button.js';
 
 import { formatDueDate, tooLate } from "../formatters.js";
 
-import addIcon from '../icons/add_ICON.svg';
 import emptyTask from '../img/empty_task.svg';
 import placeholderImage from '../img/placeholder.png';
+
+import { icons, createIcon } from './icons.js';
 
 export function renderMainContent(main, todoListsData, app) {
     main.innerHTML = "";
@@ -37,11 +38,13 @@ function renderListElement(todoListData, app) {
     const listHeaderText = document.createElement('h2');
     listHeaderText.textContent = todoListData.title;
 
-    const editListButton = new Image();
-    editListButton.src = addIcon;
+    const editListButton = createIcon(
+        icons.editListName, 'Edit list name', 'app-icon edit-list-icon'
+    );
 
-    const deleteListButton = new Image();
-    deleteListButton.src = addIcon;
+    const deleteListButton = createIcon(
+        icons.trash, 'Delete list', 'app-icon delete-list-icon'
+    );
 
     const listButtonPanel = document.createElement('div');
     listButtonPanel.classList.add('list-button-panel');
@@ -153,9 +156,9 @@ function renderTodoItem(todoData, callbacks) {
     dateInformation.classList.add('todo-date-container');
 
     if (todoData.dueDate) {
-        const calendarIcon = new Image();
-        calendarIcon.src = addIcon;
-        calendarIcon.classList.add('calendar-icon');
+        const calendarIcon = createIcon(
+            icons.date, 'Due Date Icon', 'app-icon calendar-icon'
+        );
 
         const dueDateElement = document.createElement('span');
         dueDateElement.classList.add('todo-date');
@@ -166,10 +169,9 @@ function renderTodoItem(todoData, callbacks) {
         dateInformation.append(calendarIcon, dueDateElement);
     }
 
-    const priorityElement = new Image();
-    priorityElement.src = addIcon;
-    priorityElement.classList.add('todo-priority');
-    priorityElement.classList.add('priority-inactive');
+    const priorityElement = createIcon(
+        icons.priority, 'Priority Marker Icon', 'app-icon priority-icon priority-inactive'
+    );
 
     if (todoData.priority) {
         priorityElement.classList.remove('priority-inactive');
@@ -249,8 +251,9 @@ function renderPoorAddTaskButton() {
     const buttonText = document.createElement('span');
     buttonText.textContent = 'Добавить задачу';
 
-    const buttonIcon = new Image();
-    buttonIcon.src = addIcon; // другая иконка
+    const buttonIcon = createIcon(
+        icons.poorAddIcon, 'Add Task Icon', 'app-icon poor-add-task'
+    );
 
     button.append(buttonIcon, buttonText);
 

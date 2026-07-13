@@ -26,8 +26,17 @@ export default {
                 use: ["style-loader", "css-loader"],
             },
             {
-                test: /\.(png|svg|jpg|jpeg|gif)$/i,
+                test: /\.(png|jpg|jpeg|gif)$/i,
                 type: "asset/resource",
+            },
+            {
+                test: /\.svg$/i,
+                type: 'asset/resource',
+            },
+            {
+                test: /\.svg$/i,
+                resourceQuery: /raw/,
+                type: 'asset/source',
             },
             {
                 test: /\.(woff|woff2|eot|ttf|otf)$/i,

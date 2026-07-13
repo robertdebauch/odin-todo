@@ -42,6 +42,45 @@
   gap: var(--step-2);
 }
 
-.tasks-wrapper > .poor-btn {
+.tasks-wrapper>.poor-btn {
   padding: 0;
+  height: calc(var(--step-1) + var(--step-4));
+}
+
+/* icons */
+
+.app-icon {
+  transition: transform 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.app-icon svg {
+  fill: none;
+  display: block;
+  width: var(--step-4);
+  height: var(--step-4);
+}
+
+.app-icon:hover {
+
+  transform: scaleY(.9);
+}
+
+.app-icon svg:hover>path {
+  stroke: var(--accent);
+}
+
+.collapse-lists-icon svg,
+.check-list-icon svg,
+.add-task-icon svg {
+  width: 24px;
+  height: 24px;
+}
+
+.calendar-icon svg {
+  width: 12px;
+  height: 12px;
+}
+
+.calendar-icon svg>* {
+  stroke: var(--blue-darker);
 }

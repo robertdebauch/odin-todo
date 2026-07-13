@@ -114,6 +114,11 @@ function renderListElement(todoListData, app) {
 
 // доработать в будущем, пока просто базовая задача
 function renderTodoItem(todoData, callbacks) {
+
+
+    const todoBase = document.createElement('div');
+    todoBase.classList.add('todo-base');
+
     const todoItem = document.createElement('div');
     todoItem.classList.add('todo-item');
 
@@ -131,31 +136,30 @@ function renderTodoItem(todoData, callbacks) {
         todoItem.classList.add("completed");
     }
 
-    const definition = document.createElement('div');
-    definition.classList.add('todo-definition');
+    todoBase.appendChild(title);
 
-    let definitionText = '';
+    if (todoData.definition || todoData.notes) {
+        const definition = document.createElement('div');
+        definition.classList.add('todo-definition');
 
-    const notes = document.createElement('div');
-    notes.classList.add('todo-notes');
-    notes.textContent = ''; // ?
+        if (todoData.definition) {
+            definition.textContent = todoData.definition;
+        }
 
+        if (todoData.notes) {
+            const notes = document.createElement('div');
+            notes.classList.add('todo-notes');
+            notes.textContent = todoData.notes;
+            definition.appendChild(notes);
+        }
 
-    if (todoData.definition) {
-        definitionText += todoData.definition + " ";
+        todoBase.appendChild(definition);
     }
-
-    definition.textContent = definitionText.trim();
-
-    if (todoData.notes) {
-        notes.textContent = todoData.notes;
-        definition.appendChild(notes);
-    }
-
-    const dateInformation = document.createElement('div');
-    dateInformation.classList.add('todo-date-container');
 
     if (todoData.dueDate) {
+        const dateInformation = document.createElement('div');
+        dateInformation.classList.add('todo-date-container');
+
         const calendarIcon = createIcon(
             icons.date, 'Due Date Icon', 'app-icon calendar-icon'
         );
@@ -163,10 +167,13 @@ function renderTodoItem(todoData, callbacks) {
         const dueDateElement = document.createElement('span');
         dueDateElement.classList.add('todo-date');
         dueDateElement.textContent = formatDueDate(todoData.dueDate);
+
         if (tooLate(todoData.dueDate) && !todoData.completed) {
             dueDateElement.classList.add('too-late');
         }
+
         dateInformation.append(calendarIcon, dueDateElement);
+        todoBase.appendChild(dateInformation);
     }
 
     const priorityElement = createIcon(
@@ -186,11 +193,6 @@ function renderTodoItem(todoData, callbacks) {
     if (todoData.checklist && todoData.checklist.length > 0) {
         // позже
     }
-
-    const todoBase = document.createElement('div');
-    todoBase.id = 'todo-base';
-
-    todoBase.append(title, definition, dateInformation);
 
     todoItem.append(checkbox, todoBase, priorityElement);
     return todoItem;

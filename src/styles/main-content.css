@@ -77,7 +77,9 @@
   flex-direction: column;
   gap: var(--step-2);
   padding-bottom: var(--step-4);
-  min-width: 307px;
+  max-width: 307px;
+  width: 307px;
+  flex: 0 0 307px;
   height: fit-content;
 
   border: 1px solid var(--blue-light);
@@ -88,6 +90,7 @@
   align-items: center;
   justify-content: space-between;
   padding: 0 var(--step-2);
+  gap: var(--step-1);
 
   background-color: var(--light-1);
 }
@@ -107,6 +110,7 @@
   color: var(--blue-darker);
   font-weight: 400;
   text-align: left;
+  flex: 1;
 }
 
 .tasks-wrapper {
@@ -134,7 +138,67 @@
 
 /* todo */
 
+
 .todo-item.completed .todo-title {
   text-decoration: line-through;
   color: var(--blue-darker);
+}
+
+.tasks-wrapper .tasks-container {
+  display: flex;
+  flex-direction: column;
+  gap: var(--step-4);
+}
+
+.tasks-wrapper .todo-item {
+  display: grid;
+  grid-template-columns: var(--step-4) 1fr var(--step-4);
+  gap: var(--step-2);
+  align-items: start;
+  padding-bottom: var(--step-4);
+  border-bottom: 1px solid var(--blue-light);
+}
+
+.todo-item input[type="checkbox"] {
+  appearance: none;
+  border: 2px solid var(--blue-main);
+  background-color: var(--light-1);
+  width: var(--step-4);
+  height: var(--step-4);
+  border-radius: 100%;
+}
+
+.todo-item .todo-base {
+  display: flex;
+  flex-direction: column;
+  gap: var(--step-1);
+}
+
+.todo-base .todo-title {
+  color: var(--blue-main);
+  font-size: var(--step-3);
+  min-height: 25px;
+  display: flex;
+  align-items: center;
+}
+
+.todo-base .todo-definition {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  font-size: calc(var(--step-2) + calc(var(--step-1) / 2));
+  line-height: 1.45;
+}
+
+.todo-definition .todo-notes {
+  font-size: var(--step-2);
+  color: var(--blue-darker);
+}
+
+.todo-base .todo-date-container {
+  display: flex;
+  gap: 3px;
+  font-size: var(--step-2);
+  color: var(--blue-darker);
+  letter-spacing: 2%;
 }

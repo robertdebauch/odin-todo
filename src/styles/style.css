@@ -36,6 +36,9 @@
   --step-2: 10px;
   --step-3: 15px;
   --step-4: 20px;
+
+  
+  text-wrap: pretty;
 }
 
 body {

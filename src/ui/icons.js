@@ -1,16 +1,16 @@
-import date_icon from '../icons/01_date.svg';
-import priority_icon from '../icons/02_priority.svg';
-import trash_icon from '../icons/03_trash.svg';
-import edit_list_name_icon from '../icons/04_edit_list_name.svg';
-import task_menu_icon from '../icons/05_task_menu.svg';
-import task_empty_checkbox_icon from '../icons/06_task_checkbox_empty.svg'; 
-import task_filled_checkbox_icon from '../icons/07_task_checkbox_filled.svg'; 
-import list_checkbox_empty_icon from '../icons/08_list_checkbox_empty.svg';
-import list_checkbox_filled_icon from '../icons/09_list_checkbox_filled.svg';
-import add_list_icon from '../icons/10_add_list.svg';
-import add_task_icon from '../icons/11_add_task.svg';
-import expand_lists_icon from '../icons/12_expand.svg';
-import collapse_lists_icon from '../icons/13_collapse.svg';
+import date_icon from '../icons/01_date.svg?raw';
+import priority_icon from '../icons/02_priority.svg?raw';
+import trash_icon from '../icons/03_trash.svg?raw';
+import edit_list_name_icon from '../icons/04_edit_list_name.svg?raw';
+import task_menu_icon from '../icons/05_task_menu.svg?raw';
+import task_empty_checkbox_icon from '../icons/06_task_checkbox_empty.svg?raw'; 
+import task_filled_checkbox_icon from '../icons/07_task_checkbox_filled.svg?raw'; 
+import list_checkbox_empty_icon from '../icons/08_list_checkbox_empty.svg?raw';
+import list_checkbox_filled_icon from '../icons/09_list_checkbox_filled.svg?raw';
+import add_list_icon from '../icons/10_add_list.svg?raw';
+import add_task_icon from '../icons/11_add_task.svg?raw';
+import expand_lists_icon from '../icons/12_expand.svg?raw';
+import collapse_lists_icon from '../icons/13_collapse.svg?raw';
 
 //
 export const icons = {
@@ -29,15 +29,33 @@ export const icons = {
     collapseLists: collapse_lists_icon,
 };
 
-export function createIcon(imageSrc, alt = '', className = '') {
-    const image = new Image();
-    image.src = imageSrc;
-    if (alt) {
-        image.alt = alt;
-    };
+// export function createIcon(imageSrc, alt = '', className = '') {
+//     const image = new Image();
+//     image.src = imageSrc;
+//     if (alt) {
+//         image.alt = alt;
+//     };
+//     if (className) {
+//         image.className = className;
+//     }
+
+//     return image;
+// }
+
+export function createIcon(svgRaw, alt = '', className = '') {
+    const container = document.createElement('span');
+    container.className = 'app-icon';
     if (className) {
-        image.className = className;
+        className.split(' ').forEach(function(classes) {
+            container.classList.add(classes)
+        });
     }
 
-    return image;
+    if (alt) {
+        container.setAttribute('role', 'img');
+        container.setAttribute('aria-label', alt);
+    }
+
+    container.innerHTML = svgRaw;
+    return container;
 }

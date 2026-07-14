@@ -84,3 +84,16 @@
 .calendar-icon svg>* {
   stroke: var(--blue-darker);
 }
+
+/* poor poorest */
+
+.poorest-btn {
+  padding: var(--step-2) calc(var(--step-4) + var(--step-1)) var(--step-2) var(--step-3);
+  font-size: var(--step-3);
+  background-color: var(--light-1);
+  border-bottom: 1px solid var(--blue-lighter);
+}
+
+.poorest-btn:hover {
+  background-color: var(--blue-lighter);
+}

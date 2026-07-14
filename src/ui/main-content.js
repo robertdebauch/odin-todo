@@ -92,9 +92,14 @@ function renderListElement(todoListData, app) {
                 });
             }
 
+            function handleDelete() {
+                app.removeTodoFromList(todoListData.id, todo.id);
+            }
+
             const todoElement = renderTodoItem(todo, {
                 onToggle: handleToggle,
                 onPriority: handlePriority,
+                onDelete: handleDelete,
             });
 
             tasksContainer.appendChild(todoElement);
@@ -194,7 +199,37 @@ function renderTodoItem(todoData, callbacks) {
         // позже
     }
 
-    todoItem.append(checkbox, todoBase, priorityElement);
+    const todoMenuElement = createIcon(
+        icons.taskMenu, 'Todo Menu Icon', 'app-icon todo-menu-icon'
+    );
+
+    const todoMenuPanel = document.createElement('div');
+    todoMenuPanel.classList.add('todo-menu-panel');
+
+    const deleteTaskButton = renderPoorUniversalButton('Delete', 'poorest-btn');
+    deleteTaskButton.addEventListener('click', function () {
+        callbacks.onDelete();
+    });
+
+    // const editTodoTitleButton = renderPoorUniversalButton('Edit', 'poorest-btn'); // временно так, для стиля
+
+    todoMenuPanel.append(deleteTaskButton);
+
+    todoMenuElement.addEventListener('click', (event) => {
+        todoMenuPanel.classList.toggle('visible');
+        event.stopPropagation();
+    });
+
+    // также нужно и закрывать как-то это окошко, не сработало пока
+
+    todoItem.addEventListener('click', function (event) {
+        // Если клик был НЕ по иконке меню и НЕ внутри выпадающей панели
+        if (!todoMenuElement.contains(event.target) && !todoMenuPanel.contains(event.target)) {
+            todoMenuPanel.classList.remove('visible');
+        }
+    });
+
+    todoItem.append(checkbox, todoBase, priorityElement, todoMenuElement, todoMenuPanel);
     return todoItem;
 }
 
@@ -258,6 +293,20 @@ function renderPoorAddTaskButton() {
     );
 
     button.append(buttonIcon, buttonText);
+
+    return button;
+}
+
+function renderPoorUniversalButton(text, className) {
+    const button = document.createElement('div');
+
+    button.classList.add('poor-btn');
+    button.classList.add(className);
+
+    const buttonText = document.createElement('span');
+    buttonText.textContent = text;
+
+    button.append(buttonText);
 
     return button;
 }

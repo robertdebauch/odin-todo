@@ -2,6 +2,8 @@ import { renderActionButton } from './button.js';
 
 import { formatDueDate, tooLate } from "../formatters.js";
 
+import { createMenuManager } from './menuManager.js';
+
 import emptyTask from '../img/empty_task.svg';
 import placeholderImage from '../img/placeholder.png';
 
@@ -12,6 +14,8 @@ export function renderMainContent(main, todoListsData, app) {
     const listsGrid = document.createElement('div');
     listsGrid.id = 'lists-grid';
 
+    const menuManager = createMenuManager();
+
     if (todoListsData.length === 0) {
         const emptyGrid = renderEmptyListsGrid();
         listsGrid.appendChild(emptyGrid);
@@ -21,14 +25,14 @@ export function renderMainContent(main, todoListsData, app) {
 
     todoListsData.forEach((list) => {
         const fullListData = app.getTodoListsData(list.id);
-        const listElement = renderListElement(fullListData, app);
+        const listElement = renderListElement(fullListData, app, menuManager);
         listsGrid.appendChild(listElement);
     });
 
     main.appendChild(listsGrid);
 }
 
-function renderListElement(todoListData, app) {
+function renderListElement(todoListData, app, menuManager) {
     const listElement = document.createElement('div');
     listElement.classList.add('list-element');
 
@@ -96,11 +100,14 @@ function renderListElement(todoListData, app) {
                 app.removeTodoFromList(todoListData.id, todo.id);
             }
 
-            const todoElement = renderTodoItem(todo, {
-                onToggle: handleToggle,
-                onPriority: handlePriority,
-                onDelete: handleDelete,
-            });
+            const todoElement = renderTodoItem(
+                todo,
+                {
+                    onToggle: handleToggle,
+                    onPriority: handlePriority,
+                    onDelete: handleDelete,
+                },
+                menuManager);
 
             tasksContainer.appendChild(todoElement);
         });
@@ -118,7 +125,7 @@ function renderListElement(todoListData, app) {
 }
 
 // доработать в будущем, пока просто базовая задача
-function renderTodoItem(todoData, callbacks) {
+function renderTodoItem(todoData, callbacks, menuManager) {
 
 
     const todoBase = document.createElement('div');
@@ -199,6 +206,9 @@ function renderTodoItem(todoData, callbacks) {
         // позже
     }
 
+    // const todoMenuElement = createMenuManager();
+
+
     const todoMenuElement = createIcon(
         icons.taskMenu, 'Todo Menu Icon', 'app-icon todo-menu-icon'
     );
@@ -206,27 +216,20 @@ function renderTodoItem(todoData, callbacks) {
     const todoMenuPanel = document.createElement('div');
     todoMenuPanel.classList.add('todo-menu-panel');
 
-    const deleteTaskButton = renderPoorUniversalButton('Delete', 'poorest-btn');
-    deleteTaskButton.addEventListener('click', function () {
+    const deleteTodoButton = renderPoorUniversalButton('Delete', 'poorest-btn');
+    deleteTodoButton.addEventListener('click', function () {
         callbacks.onDelete();
     });
 
-    // const editTodoTitleButton = renderPoorUniversalButton('Edit', 'poorest-btn'); // временно так, для стиля
+    // const editTodoTitleButton = document...
 
-    todoMenuPanel.append(deleteTaskButton);
+
+    todoMenuPanel.append(deleteTodoButton);
 
     todoMenuElement.addEventListener('click', (event) => {
         todoMenuPanel.classList.toggle('visible');
         event.stopPropagation();
-    });
-
-    // также нужно и закрывать как-то это окошко, не сработало пока
-
-    todoItem.addEventListener('click', function (event) {
-        // Если клик был НЕ по иконке меню и НЕ внутри выпадающей панели
-        if (!todoMenuElement.contains(event.target) && !todoMenuPanel.contains(event.target)) {
-            todoMenuPanel.classList.remove('visible');
-        }
+        menuManager.toggleMenu(todoMenuPanel);
     });
 
     todoItem.append(checkbox, todoBase, priorityElement, todoMenuElement, todoMenuPanel);

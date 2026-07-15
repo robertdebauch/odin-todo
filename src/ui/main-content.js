@@ -1,8 +1,8 @@
 import { renderActionButton } from './button.js';
 
 import { formatDueDate, tooLate } from "../formatters.js";
-
 import { createMenuManager } from './menuManager.js';
+import { showTodoDialog } from './dialog.js';
 
 import emptyTask from '../img/empty_task.svg';
 import placeholderImage from '../img/placeholder.png';
@@ -59,7 +59,15 @@ function renderListElement(todoListData, app, menuManager) {
 
     const addTaskButton = renderPoorAddTaskButton();
 
-    addTaskButton.addEventListener('click', getTodoNameFromUser)
+    // addTaskButton.addEventListener('click', getTodoNameFromUser)
+
+    addTaskButton.addEventListener('click', async function () {
+        const result = await showTodoDialog(null); // демонстрируем
+        if (result) {
+            // здесь в идеале видим то, что ввёл пользователь
+            app.addTodoToList(todoListData.id, result);
+        }
+    });
 
     function getTodoNameFromUser() {
         let input = prompt('Введите название задачи');

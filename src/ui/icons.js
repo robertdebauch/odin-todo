@@ -11,6 +11,7 @@ import add_list_icon from '../icons/10_add_list.svg?raw';
 import add_task_icon from '../icons/11_add_task.svg?raw';
 import expand_lists_icon from '../icons/12_expand.svg?raw';
 import collapse_lists_icon from '../icons/13_collapse.svg?raw';
+import close_icon from '../icons/14_close.svg?raw';
 
 //
 export const icons = {
@@ -27,20 +28,10 @@ export const icons = {
     addIcon: add_task_icon,
     expandLists: expand_lists_icon,
     collapseLists: collapse_lists_icon,
+    closeDialog: close_icon,
 };
 
-// export function createIcon(imageSrc, alt = '', className = '') {
-//     const image = new Image();
-//     image.src = imageSrc;
-//     if (alt) {
-//         image.alt = alt;
-//     };
-//     if (className) {
-//         image.className = className;
-//     }
 
-//     return image;
-// }
 
 export function createIcon(svgRaw, alt = '', className = '') {
     const container = document.createElement('span');

@@ -221,3 +221,17 @@
   box-shadow: 1px 1px 24px -12px var(--blue-main);
 }
 
+/* dialog */
+
+.dialog-overlay {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  margin: 0 auto;
+  padding: var(--step-2);
+  width: 40vh;
+  display: flex;
+  background-color: var(--blue-light);
+
+  box-shadow: 2px 2px 20px -10px var(--blue-darker);
+}

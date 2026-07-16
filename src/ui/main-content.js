@@ -59,8 +59,6 @@ function renderListElement(todoListData, app, menuManager) {
 
     const addTaskButton = renderPoorAddTaskButton();
 
-    // addTaskButton.addEventListener('click', getTodoNameFromUser)
-
     addTaskButton.addEventListener('click', async function () {
         const result = await showTodoDialog(null); // демонстрируем
         if (result) {
@@ -108,12 +106,17 @@ function renderListElement(todoListData, app, menuManager) {
                 app.removeTodoFromList(todoListData.id, todo.id);
             }
 
+            function handleEdit(fields) {
+                app.updateTodoInList(todoListData.id, todo.id, fields);
+            }
+
             const todoElement = renderTodoItem(
                 todo,
                 {
                     onToggle: handleToggle,
                     onPriority: handlePriority,
                     onDelete: handleDelete,
+                    onEdit: handleEdit
                 },
                 menuManager);
 
@@ -214,9 +217,6 @@ function renderTodoItem(todoData, callbacks, menuManager) {
         // позже
     }
 
-    // const todoMenuElement = createMenuManager();
-
-
     const todoMenuElement = createIcon(
         icons.taskMenu, 'Todo Menu Icon', 'app-icon todo-menu-icon'
     );
@@ -229,10 +229,16 @@ function renderTodoItem(todoData, callbacks, menuManager) {
         callbacks.onDelete();
     });
 
-    // const editTodoTitleButton = document...
+    const editTodoButton = renderPoorUniversalButton('Edit', 'poorest-btn');
+    editTodoButton.addEventListener('click', async function() {
+        const fields = await showTodoDialog(todoData);
 
+        if (fields) {
+            callbacks.onEdit(fields);
+        }
+    });
 
-    todoMenuPanel.append(deleteTodoButton);
+    todoMenuPanel.append(deleteTodoButton, editTodoButton);
 
     todoMenuElement.addEventListener('click', (event) => {
         todoMenuPanel.classList.toggle('visible');
@@ -280,11 +286,6 @@ function renderEmptyListItem() {
     const placeholderText = document.createElement('span');
     placeholderText.classList.add('tasks-placeholder-text');
     placeholderText.textContent = "Задач нет, создайте первую";
-
-    // const placeholderButton = renderActionButton('Добавить задачу');
-    // placeholderButton.classList.add('tasks-placeholder-button');
-
-    // placeholderInfo.append(placeholderText, placeholderButton);
 
     placeholderInfo.append(placeholderText);
     tasksPlaceholder.append(tasksPlaceholderImage, placeholderInfo);

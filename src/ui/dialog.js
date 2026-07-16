@@ -1,3 +1,5 @@
+import { icons, createIcon } from './icons.js';
+
 export function showTodoDialog(todoData = null) {
 
     const overlay = document.createElement('div');
@@ -6,22 +8,100 @@ export function showTodoDialog(todoData = null) {
     const dialog = document.createElement('div');
     dialog.classList.add('todo-dialog');
 
-    const title = document.createElement('h3')
+    const closeIcon = createIcon(
+        icons.closeDialog, 'Close Dialog Window', 'app-icon close-dialog-icon'
+    );
+
+    const dialogTitle = document.createElement('h3')
 
     if (todoData) {
-        title.textContent = 'Edit Task';
+        dialogTitle.textContent = 'Edit Todo';
     } else {
-        title.textContent = 'New Task';
+        dialogTitle.textContent = 'New Todo';
     }
 
-    const input = document.createElement('input');
-    input.type = 'text';
-    input.placeholder = 'Todo Title';
-    input.classList.add('todo-dialog-input');
+    // dialog elements
 
-    if (todoData) {
-        input.value = todoData.title || '';
+    function fillInput({
+        data = todoData,
+        element,
+        field,
+        callback
+    } = {}) {
+        let value = data && data[field];
+
+        if (typeof callback === 'function') {
+            value = callback(value);
+        }
+
+        if (element.type === 'checkbox') {
+            element.checked = Boolean(value);
+        } else {
+            // можно (value === null || value === undefined) ? '' : value
+            element.value = value ?? '';
+        }
     }
+
+    const todoTitleInput = document.createElement('input');
+    todoTitleInput.name = 'Todo Title'
+    todoTitleInput.type = 'text';
+    todoTitleInput.placeholder = 'Todo Title';
+    todoTitleInput.classList.add('todo-dialog-input');
+
+    fillInput({
+        element: todoTitleInput,
+        field: 'title',
+    });
+
+
+    const todoDefinitionInput = document.createElement('textarea');
+    todoDefinitionInput.name = 'Todo Definition';
+    todoDefinitionInput.placeholder = 'Add A Short Definition of your Todo';
+    todoDefinitionInput.classList.add('todo-dialog-textarea');
+
+    fillInput({
+        element: todoDefinitionInput,
+        field: 'definition',
+    });
+
+    const todoPrioritySwitcher = document.createElement('input');
+    todoPrioritySwitcher.name = 'Todo Priority Switcher';
+    todoPrioritySwitcher.type = 'checkbox';
+    todoPrioritySwitcher.classList.add('todo-priority-switcher');
+
+    fillInput({
+        element: todoPrioritySwitcher,
+        field: 'priority',
+        callback: (value) => Boolean(value),
+    });
+
+    const todoDueDate = document.createElement('input');
+    todoDueDate.name = 'Todo Due Date';
+    todoDueDate.type = 'date';
+    todoDueDate.classList.add('todo-dialog-date');
+
+    fillInput({
+        element: todoDueDate,
+        field: 'dueDate',
+        callback: (value) => {
+            if (!value) {
+                return null;
+            }
+
+            const isoString = new Date(value).toISOString();
+            return isoString.split('T')[0];
+        }
+    });
+
+    const todoNotesInput = document.createElement('textarea');
+    todoNotesInput.name = 'Todo Notes',
+        todoNotesInput.placeholder = 'Some Notes About Your Todo';
+    todoNotesInput.classList.add('todo-dialog-textarea'); // может другой? пока не знаю
+
+    fillInput({
+        element: todoNotesInput,
+        fields: 'notes'
+    });
 
     const buttonsContainer = document.createElement('div');
     buttonsContainer.classList.add('dialog-buttons-container');
@@ -36,7 +116,10 @@ export function showTodoDialog(todoData = null) {
 
     buttonsContainer.append(cancelButton, saveButton);
 
-    dialog.append(title, input, buttonsContainer);
+    dialog.append(
+        closeIcon, dialogTitle, todoTitleInput, todoDefinitionInput,
+        todoPrioritySwitcher, todoDueDate, todoNotesInput, buttonsContainer
+    );
 
     overlay.append(dialog);
 
@@ -55,25 +138,33 @@ export function showTodoDialog(todoData = null) {
                 resolve(null); // отменяем и даём null
             });
 
+
             saveButton.addEventListener('click', function () {
-                const newTitle = input.value.trim();
+                const newTitle = todoTitleInput.value.trim();
                 if (newTitle === '') {
-                    return; // пустое нельзя!
+                    alert('Title cannot be empty');
+                    return;
                 }
+                const newDefinition = todoDefinitionInput.value.trim();
+                const newPriority = todoPrioritySwitcher.checked;
+                const newDueDate = todoDueDate.value;
+                const newNotes = todoNotesInput.value.trim();
 
-                closeDialog();
-                // выдаем объект, пока только заголовок
-                resolve({
+                const fields = {
                     title: newTitle,
-                });
+                    definition: newDefinition,
+                    priority: newPriority,
+                    dueDate: newDueDate,
+                    notes: newNotes,
+                }
+                resolve(fields);
+
             });
 
-            // закрываем по желанию
-            overlay.addEventListener('click', function (event) {
-                if (event.target === overlay) {
-                    closeDialog();
-                    resolve(null);
-                }
+            closeIcon.addEventListener('click', function () {
+                closeDialog();
+                resolve(null);
             });
+
         });
 }

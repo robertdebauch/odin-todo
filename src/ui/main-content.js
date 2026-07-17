@@ -1,4 +1,4 @@
-import { renderActionButton } from './button.js';
+import { createButton } from './button.js';
 
 import { formatDueDate, tooLate } from "../formatters.js";
 import { createMenuManager } from './menuManager.js';
@@ -42,13 +42,19 @@ function renderListElement(todoListData, app, menuManager) {
     const listHeaderText = document.createElement('h2');
     listHeaderText.textContent = todoListData.title;
 
-    const editListButton = createIcon(
-        icons.editListName, 'Edit list name', 'app-icon edit-list-icon'
-    );
+    const editListButton = createButton({
+        text: null,
+        icon: createIcon(icons.editListName, 'Edit list name', 'app-icon edit-list-icon'),
+        classes: [],
+        // onClick: ???
+    });
 
-    const deleteListButton = createIcon(
-        icons.trash, 'Delete list', 'app-icon delete-list-icon'
-    );
+    const deleteListButton = createButton({
+        text: null,
+        icon: createIcon(icons.trash, 'Delete list', 'app-icon delete-list-icon'),
+        classes: [],
+        // onClick: ???
+    });
 
     const listButtonPanel = document.createElement('div');
     listButtonPanel.classList.add('list-button-panel');
@@ -57,31 +63,19 @@ function renderListElement(todoListData, app, menuManager) {
 
     listHeader.append(listHeaderText, listButtonPanel);
 
-    const addTaskButton = renderPoorAddTaskButton();
+    const addTaskButton = createButton({
+        text: 'Add New Todo',
+        icon: createIcon(icons.poorAddIcon, 'Add New Todo', 'app-icon poor-add-task'),
+        classes: ['poor-btn'],
+        onClick: async function() {
+            const result = await showTodoDialog(null);
 
-    addTaskButton.addEventListener('click', async function () {
-        const result = await showTodoDialog(null); // демонстрируем
-        if (result) {
-            // здесь в идеале видим то, что ввёл пользователь
-            app.addTodoToList(todoListData.id, result);
-        }
-    });
-
-    function getTodoNameFromUser() {
-        let input = prompt('Введите название задачи');
-
-        if (input === null || input.trim() === "") {
-            alert('Название не может быть пустым!');
-        } else {
-            try {
-                app.addTodoToList(todoListData.id, { title: input });
-                console.log('Задача добавлена. Текущие данные:', app.getTodoListsData(todoListData.id));
-            } catch (error) {
-                alert('Ошибка при добавлении задачи: ' + error.message);
+            if (result) {
+                app.addTodoToList(todoListData.id, result);
             }
         }
-    }
-
+    });
+    
     const tasksContainer = document.createElement('div');
     tasksContainer.classList.add('tasks-container');
 
@@ -199,9 +193,12 @@ function renderTodoItem(todoData, callbacks, menuManager) {
         todoBase.appendChild(dateInformation);
     }
 
-    const priorityElement = createIcon(
-        icons.priority, 'Priority Marker Icon', 'app-icon priority-icon priority-inactive'
-    );
+    const priorityElement = createButton({
+        text: null,
+        icon: createIcon(icons.priority, 'Priority Marker Icon', 'app-icon priority-icon'),
+        classes: [],
+        // onClick: handlePriorityToggle
+    });
 
     if (todoData.priority) {
         priorityElement.classList.remove('priority-inactive');
@@ -213,24 +210,37 @@ function renderTodoItem(todoData, callbacks, menuManager) {
 
     priorityElement.addEventListener('click', callbacks.onPriority);
 
+
     if (todoData.checklist && todoData.checklist.length > 0) {
         // позже
     }
 
-    const todoMenuElement = createIcon(
-        icons.taskMenu, 'Todo Menu Icon', 'app-icon todo-menu-icon'
-    );
+    const todoMenuElement = createButton({
+        text: null,
+        icon: createIcon(icons.taskMenu, 'Todo Menu Icon', 'app-icon todo-menu-icon'),
+        classes: [],
+        // onClick: handlePriorityToggle
+    });
 
     const todoMenuPanel = document.createElement('div');
     todoMenuPanel.classList.add('todo-menu-panel');
 
-    const deleteTodoButton = renderPoorUniversalButton('Delete', 'poorest-btn');
-    deleteTodoButton.addEventListener('click', function () {
-        callbacks.onDelete();
+
+    const deleteTodoButton = createButton({
+        text: 'Delete',
+        icon: null,
+        classes: ['poorest-btn'],
+        onClick: callbacks.onDelete
     });
 
-    const editTodoButton = renderPoorUniversalButton('Edit', 'poorest-btn');
-    editTodoButton.addEventListener('click', async function() {
+    const editTodoButton = createButton({
+        text: 'Edit',
+        icon: null,
+        classes: ['poorest-btn'],
+        onClick: callbacks.onEdit
+    });
+
+    editTodoButton.addEventListener('click', async function () {
         const fields = await showTodoDialog(todoData);
 
         if (fields) {
@@ -264,8 +274,16 @@ function renderEmptyListsGrid() {
     const placeholderText = document.createElement('span');
     placeholderText.textContent = "Списков нет, создайте первый";
 
-    const placeholderButton = renderActionButton('Создать список');
-    placeholderButton.classList.add('lists-placeholder-button');
+    // const placeholderButton = renderActionButton('Создать список');
+    // placeholderButton.classList.add('lists-placeholder-button');
+
+    const placeholderButton = createButton({
+        text: 'Create New List',
+        icon: createIcon(icons.addIcon, 'Add New Todo', 'app-icon add-todo-icon'),
+        classes: ['action-btn'],
+
+        // onClick: 
+    });
 
     placeholderInfo.append(placeholderText, placeholderButton);
     listsPlaceholder.append(placeholderInfo, listsPlaceholderImage);
@@ -293,32 +311,3 @@ function renderEmptyListItem() {
     return tasksPlaceholder;
 }
 
-function renderPoorAddTaskButton() {
-    const button = document.createElement('div');
-    button.classList.add('poor-btn');
-
-    const buttonText = document.createElement('span');
-    buttonText.textContent = 'Добавить задачу';
-
-    const buttonIcon = createIcon(
-        icons.poorAddIcon, 'Add Task Icon', 'app-icon poor-add-task'
-    );
-
-    button.append(buttonIcon, buttonText);
-
-    return button;
-}
-
-function renderPoorUniversalButton(text, className) {
-    const button = document.createElement('div');
-
-    button.classList.add('poor-btn');
-    button.classList.add(className);
-
-    const buttonText = document.createElement('span');
-    buttonText.textContent = text;
-
-    button.append(buttonText);
-
-    return button;
-}

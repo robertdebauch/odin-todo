@@ -1,4 +1,5 @@
 import { icons, createIcon } from './icons.js';
+import { createButton } from './button.js';
 
 export function showTodoDialog(todoData = null) {
 
@@ -8,9 +9,12 @@ export function showTodoDialog(todoData = null) {
     const dialog = document.createElement('div');
     dialog.classList.add('todo-dialog');
 
-    const closeIcon = createIcon(
-        icons.closeDialog, 'Close Dialog Window', 'app-icon close-dialog-icon'
-    );
+    const closeButton = createButton({
+        text: null,
+        icon: createIcon(icons.closeDialog, 'Close Dialog Window', 'app-icon close-dialog-icon'),
+        classes: [],
+        // onClick: 
+    });
 
     const dialogTitle = document.createElement('h3')
 
@@ -100,24 +104,30 @@ export function showTodoDialog(todoData = null) {
 
     fillInput({
         element: todoNotesInput,
-        fields: 'notes'
+        field: 'notes'
     });
 
     const buttonsContainer = document.createElement('div');
     buttonsContainer.classList.add('dialog-buttons-container');
 
-    const cancelButton = document.createElement('button');
-    cancelButton.textContent = 'Cancel';
-    cancelButton.classList.add('dialog-btn', 'cancel-btn');
+    const cancelButton = createButton({
+        text: 'Cancel',
+        icon: null,
+        classes: ['dialog-btn', 'cancel-btn'],
+        // onClick: 
+    });
 
-    const saveButton = document.createElement('button');
-    saveButton.textContent = 'Save';
-    saveButton.classList.add('dialog-btn', 'save-btn');
-
+    const saveButton = createButton({
+        text: 'Save',
+        icon: null,
+        classes: ['dialog-btn', 'save-btn'],
+        // onClick: 
+    });
+    
     buttonsContainer.append(cancelButton, saveButton);
 
     dialog.append(
-        closeIcon, dialogTitle, todoTitleInput, todoDefinitionInput,
+        closeButton, dialogTitle, todoTitleInput, todoDefinitionInput,
         todoPrioritySwitcher, todoDueDate, todoNotesInput, buttonsContainer
     );
 
@@ -161,7 +171,7 @@ export function showTodoDialog(todoData = null) {
 
             });
 
-            closeIcon.addEventListener('click', function () {
+            closeButton.addEventListener('click', function () {
                 closeDialog();
                 resolve(null);
             });

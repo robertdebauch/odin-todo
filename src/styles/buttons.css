@@ -71,9 +71,13 @@
 
 .collapse-lists-icon svg,
 .check-list-icon svg,
-.add-task-icon svg {
+.add-todo-icon svg {
   width: 24px;
   height: 24px;
+}
+
+.collapse-lists-icon svg>* {
+  stroke: var(--blue-medium);
 }
 
 .calendar-icon svg {

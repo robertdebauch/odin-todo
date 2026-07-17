@@ -1,6 +1,7 @@
-import { renderActionButton } from './button.js';
+import { createButton } from './button.js';
 import appLogo from '../todo_app_logo.svg';
 import { icons, createIcon } from './icons.js';
+import { showTodoDialog } from './dialog.js';
 
 export function createSidebarStructure(sidebar, app) {
     sidebar.innerHTML = "";
@@ -15,7 +16,15 @@ export function createSidebarStructure(sidebar, app) {
 
     // после header
 
-    const addTaskButton = renderActionButton('Добавить задачу');
+    // а тут нужно ПО ДРУГОМУ, с выбором списка вообще-то. это требует изменения dialog.js
+    const addTaskButton = createButton({
+        text: 'Add New Todo',
+        icon: createIcon(icons.addIcon, 'Add New Todo', 'app-icon add-todo-icon'),
+        classes: ['action-btn'],
+
+        // onClick: 
+    });
+
 
     // панель со списками
     const panel = document.createElement('div');
@@ -36,25 +45,33 @@ export function createSidebarStructure(sidebar, app) {
     const listsBody = document.createElement('div');
     listsBody.id = "lists-body";
 
-    const collapseButton = createIcon(
-        icons.collapseLists, 'Collapse lists', 'app-icon collapse-lists-icon'
-    );
+    const collapseButton = createButton({
+        text: null,
+        icon: createIcon(icons.collapseLists, 'Collapse lists', 'app-icon collapse-lists-icon'),
+        classes: [],
+
+        // onClick: 
+    });
 
     listsHeader.append(listsHeading, collapseButton);
     listsBody.append(listsHeader, listsContainer);
 
-    // добавляем список кнопкой
-    const addListButton = renderAddListButton();
-    // обрабатываем события
-    addListButton.addEventListener('click', function () {
-        const title = prompt('Название списка: ');
-        if (title && title.trim() !== '') {
-            app.createTodoList(title.trim());
-        } else {
-            // temp
-            alert('Такого названия быть не может!');
-        }
+    // тут бы промпт заменить на что-то приятное
+    const addListButton = createButton({
+        text: 'Add New List',
+        icon: createIcon(icons.poorAddIcon, 'Add List Icon', 'app-icon poor-add-list'),
+        classes: ['poor-btn'],
+        onClick: function () {
+            const title = prompt('Название списка: ');
+            if (title && title.trim() !== '') {
+                app.createTodoList(title.trim());
+            } else {
+                // temp
+                alert('Такого названия быть не может!');
+            }
+        },
     });
+
 
     panel.append(listsBody, addListButton);
 
@@ -79,28 +96,17 @@ export function updateSidebarData(sidebar, todoListsData) {
     });
 }
 
-function renderAddListButton() {
-    const button = document.createElement('div');
-    button.classList.add('poor-btn');
-
-    const buttonText = document.createElement('span');
-    buttonText.textContent = 'Добавить список';
-
-    const buttonIcon = createIcon(
-        icons.poorAddIcon, 'Add List Icon', 'app-icon poor-add-list'
-    );
-
-    button.append(buttonIcon, buttonText);
-
-    return button;
-}
 
 function renderListItem(title) {
     const list = document.createElement('div');
     list.classList.add('list-item');
-    const checkIcon = createIcon(
-        icons.listCheckboxEmpty, 'Empty Checklist Icon', 'app-icon check-list-icon'
-    );
+
+    const checkIcon = createButton({
+        text: null,
+        icon: createIcon(icons.listCheckboxEmpty, 'Empty Checklist Icon', 'app-icon check-list-icon'),
+        classes: [],
+        // onClick: 
+    });
 
     // здесь надо как-то интегрировать unchecked и checked 
 

@@ -1,6 +1,26 @@
 import { icons, createIcon } from './icons.js';
 import { createButton } from './button.js';
 
+function createDialogButtons() {
+    const buttonsContainer = document.createElement('div');
+    buttonsContainer.classList.add('dialog-buttons-container');
+
+    const cancelButton = createButton({
+        text: 'Cancel',
+        icon: null,
+        classes: ['dialog-btn', 'cancel-btn'],
+    });
+
+    const saveButton = createButton({
+        text: 'Save',
+        icon: null,
+        classes: ['dialog-btn', 'save-btn'],
+    });
+
+    buttonsContainer.append(cancelButton, saveButton);
+    return { buttonsContainer, cancelButton, saveButton };
+}
+
 export function showTodoDialog(todoData = null) {
 
     const overlay = document.createElement('div');
@@ -98,8 +118,8 @@ export function showTodoDialog(todoData = null) {
     });
 
     const todoNotesInput = document.createElement('textarea');
-    todoNotesInput.name = 'Todo Notes',
-        todoNotesInput.placeholder = 'Some Notes About Your Todo';
+    todoNotesInput.name = 'Todo Notes';
+    todoNotesInput.placeholder = 'Some Notes About Your Todo';
     todoNotesInput.classList.add('todo-dialog-textarea'); // может другой? пока не знаю
 
     fillInput({
@@ -107,24 +127,7 @@ export function showTodoDialog(todoData = null) {
         field: 'notes'
     });
 
-    const buttonsContainer = document.createElement('div');
-    buttonsContainer.classList.add('dialog-buttons-container');
-
-    const cancelButton = createButton({
-        text: 'Cancel',
-        icon: null,
-        classes: ['dialog-btn', 'cancel-btn'],
-        // onClick: 
-    });
-
-    const saveButton = createButton({
-        text: 'Save',
-        icon: null,
-        classes: ['dialog-btn', 'save-btn'],
-        // onClick: 
-    });
-    
-    buttonsContainer.append(cancelButton, saveButton);
+    const { buttonsContainer, cancelButton, saveButton } = createDialogButtons();
 
     dialog.append(
         closeButton, dialogTitle, todoTitleInput, todoDefinitionInput,
@@ -139,7 +142,6 @@ export function showTodoDialog(todoData = null) {
         overlay.remove();
     }
 
-    // пробуем новые знания
     return new Promise(
         function (resolve) {
 
@@ -168,6 +170,78 @@ export function showTodoDialog(todoData = null) {
                     notes: newNotes,
                 }
                 resolve(fields);
+
+            });
+
+            closeButton.addEventListener('click', function () {
+                closeDialog();
+                resolve(null);
+            });
+
+        });
+}
+
+export function showListDialog(currentTitle = '') {
+
+    const overlay = document.createElement('div');
+    overlay.classList.add('dialog-overlay');
+
+    const dialog = document.createElement('div');
+    dialog.classList.add('todo-dialog');
+
+
+    const closeButton = createButton({
+        text: null,
+        icon: createIcon(icons.closeDialog, 'Close Dialog Window', 'app-icon close-dialog-icon'),
+        classes: [],
+        // onClick: 
+    });
+
+    const dialogTitle = document.createElement('h3')
+    if (currentTitle) {
+        dialogTitle.textContent = 'Edit List';
+    } else {
+        dialogTitle.textContent = 'New List';
+    }
+
+    const todoListTitleInput = document.createElement('input');
+    todoListTitleInput.name = 'Todo List Title'
+    todoListTitleInput.type = 'text';
+    todoListTitleInput.placeholder = 'Todo List Title';
+    todoListTitleInput.classList.add('list-dialog-input');
+
+    if (currentTitle) {
+        todoListTitleInput.value = currentTitle;
+    }
+
+    const { buttonsContainer, cancelButton, saveButton } = createDialogButtons();
+
+    dialog.append(
+        closeButton, dialogTitle, todoListTitleInput, buttonsContainer
+    );
+
+    overlay.append(dialog);
+    document.body.appendChild(overlay);
+
+    function closeDialog() {
+        overlay.remove();
+    }
+
+    return new Promise(
+        function (resolve) {
+
+            cancelButton.addEventListener('click', function () {
+                closeDialog();
+                resolve(null); // отменяем и даём null
+            });
+
+            saveButton.addEventListener('click', function () {
+                const newTitle = todoListTitleInput.value.trim();
+                if (newTitle !== '') {
+                    resolve(newTitle);
+                } else {
+                    alert('Title cannot be empty!');
+                }
 
             });
 

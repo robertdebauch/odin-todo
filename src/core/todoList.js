@@ -88,11 +88,6 @@ export function createToDoList(initialTitle) {
             }
         },
 
-        // решил не выдавать ничего наружу
-        // getTodos() {
-        //     return [...todos];
-        // },
-
         getTodoListData() {
             return {
                 id,

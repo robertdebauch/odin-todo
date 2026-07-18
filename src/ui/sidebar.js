@@ -1,7 +1,7 @@
 import { createButton } from './button.js';
 import appLogo from '../todo_app_logo.svg';
 import { icons, createIcon } from './icons.js';
-import { showTodoDialog } from './dialog.js';
+import { showTodoDialog, showListDialog } from './dialog.js';
 
 export function createSidebarStructure(sidebar, app) {
     sidebar.innerHTML = "";
@@ -61,13 +61,11 @@ export function createSidebarStructure(sidebar, app) {
         text: 'Add New List',
         icon: createIcon(icons.poorAddIcon, 'Add List Icon', 'app-icon poor-add-list'),
         classes: ['poor-btn'],
-        onClick: function () {
-            const title = prompt('Название списка: ');
-            if (title && title.trim() !== '') {
-                app.createTodoList(title.trim());
-            } else {
-                // temp
-                alert('Такого названия быть не может!');
+        onClick: async function () {
+            const newTitle = await showListDialog('');
+
+            if (newTitle) {
+                app.createTodoList(newTitle);
             }
         },
     });

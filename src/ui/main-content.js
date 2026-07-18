@@ -67,15 +67,15 @@ function renderListElement(todoListData, app, menuManager) {
         text: 'Add New Todo',
         icon: createIcon(icons.poorAddIcon, 'Add New Todo', 'app-icon poor-add-task'),
         classes: ['poor-btn'],
-        onClick: async function() {
+        onClick: async function () {
             const result = await showTodoDialog(null);
 
-            if (result) {
-                app.addTodoToList(todoListData.id, result);
+            if (result && result.fields && result.fields.title) {
+                app.addTodoToList(todoListData.id, result.fields);
             }
         }
     });
-    
+
     const tasksContainer = document.createElement('div');
     tasksContainer.classList.add('tasks-container');
 
@@ -241,10 +241,10 @@ function renderTodoItem(todoData, callbacks, menuManager) {
     });
 
     editTodoButton.addEventListener('click', async function () {
-        const fields = await showTodoDialog(todoData);
+        const result = await showTodoDialog(todoData);
 
-        if (fields) {
-            callbacks.onEdit(fields);
+        if (result && result.fields) {
+            callbacks.onEdit(result.fields);
         }
     });
 

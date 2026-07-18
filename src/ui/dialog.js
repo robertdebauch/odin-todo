@@ -21,7 +21,9 @@ function createDialogButtons() {
     return { buttonsContainer, cancelButton, saveButton };
 }
 
-export function showTodoDialog(todoData = null) {
+export function showTodoDialog(todoData = null, options = {}) {
+
+    const { availableLists = null } = options;
 
     const overlay = document.createElement('div');
     overlay.classList.add('dialog-overlay');
@@ -127,6 +129,8 @@ export function showTodoDialog(todoData = null) {
         field: 'notes'
     });
 
+
+
     const { buttonsContainer, cancelButton, saveButton } = createDialogButtons();
 
     dialog.append(
@@ -140,6 +144,30 @@ export function showTodoDialog(todoData = null) {
 
     function closeDialog() {
         overlay.remove();
+    }
+
+    let listSelectElement = null;
+    if (availableLists) {
+        const selectContainer = document.createElement('div');
+        selectContainer.classList.add('dialog-select-container');
+
+        listSelectElement = document.createElement('select');
+        listSelectElement.classList.add('dialog-select');
+
+        const defaultListOption = document.createElement('option');
+        defaultListOption.value = '';
+        defaultListOption.textContent = 'Select a list for the todo'
+        listSelectElement.appendChild(defaultListOption);
+
+        availableLists.forEach(list => {
+            const option = document.createElement('option');
+            option.value = list.id;
+            option.textContent = list.title;
+            listSelectElement.appendChild(option);
+        });
+
+        selectContainer.appendChild(listSelectElement);
+        dialog.insertBefore(selectContainer, todoTitleInput);
     }
 
     return new Promise(
@@ -162,14 +190,26 @@ export function showTodoDialog(todoData = null) {
                 const newDueDate = todoDueDate.value;
                 const newNotes = todoNotesInput.value.trim();
 
-                const fields = {
-                    title: newTitle,
-                    definition: newDefinition,
-                    priority: newPriority,
-                    dueDate: newDueDate,
-                    notes: newNotes,
+                let selectedListId = null;
+                if (listSelectElement) {
+                    selectedListId = listSelectElement.value;
+                    if (!selectedListId) {
+                        alert('Please choose the list for your task!')
+                        return;
+                    }
                 }
-                resolve(fields);
+
+                const result = {
+                    fields: {
+                        title: newTitle,
+                        definition: newDefinition,
+                        priority: newPriority,
+                        dueDate: newDueDate,
+                        notes: newNotes,
+                    },
+                    listId: selectedListId,
+                }
+                resolve(result);
 
             });
 

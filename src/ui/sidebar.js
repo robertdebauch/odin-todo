@@ -21,8 +21,14 @@ export function createSidebarStructure(sidebar, app) {
         text: 'Add New Todo',
         icon: createIcon(icons.addIcon, 'Add New Todo', 'app-icon add-todo-icon'),
         classes: ['action-btn'],
-
-        // onClick: 
+        onClick: async function () {
+            const lists = app.getTodoListsData();
+            const result = await showTodoDialog(null, { availableLists: lists });
+            if (result) {
+                const { fields, listId } = result;
+                app.addTodoToList(listId, fields);
+            }
+        }
     });
 
 

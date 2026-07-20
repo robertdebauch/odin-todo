@@ -1,7 +1,7 @@
 #main-content {
   background-color: var(--light-2);
   grid-column: 3 / 9;
-  
+
 
   padding: calc(var(--step-4) * 4) var(--step-4);
 }
@@ -48,19 +48,19 @@
   text-align: center;
 }
 
-.lists-placeholder > img {
+.lists-placeholder>img {
   max-width: 480px;
   clip-path: ellipse(240px 180px);
   mix-blend-mode: multiply;
 }
 
-.lists-placeholder > div > span {
+.lists-placeholder>div>span {
   font-size: 2rem;
   font-weight: 700;
   color: var(--blue-main);
 }
 
-.lists-placeholder > div {
+.lists-placeholder>div {
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -161,20 +161,15 @@
   border-bottom: 1px solid var(--blue-light);
 }
 
-.todo-item input[type="checkbox"] {
-  appearance: none;
-  border: 2px solid var(--blue-main);
-  background-color: var(--light-1);
-  width: var(--step-4);
-  height: var(--step-4);
-  border-radius: 100%;
-}
-
 .todo-item .todo-base {
   display: flex;
   flex-direction: column;
   gap: var(--step-1);
   width: 100%;
+}
+
+.task-checkbox-btn {
+  margin-top: 2px;
 }
 
 .todo-base .todo-title {
@@ -219,19 +214,4 @@
   flex-direction: column;
   min-width: 120px;
   box-shadow: 1px 1px 24px -12px var(--blue-main);
-}
-
-/* dialog */
-
-.dialog-overlay {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  margin: 0 auto;
-  padding: var(--step-2);
-  width: 40vh;
-  display: flex;
-  background-color: var(--blue-light);
-
-  box-shadow: 2px 2px 20px -10px var(--blue-darker);
 }

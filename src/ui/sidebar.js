@@ -51,15 +51,7 @@ export function createSidebarStructure(sidebar, app) {
     const listsBody = document.createElement('div');
     listsBody.id = "lists-body";
 
-    const collapseButton = createButton({
-        text: null,
-        icon: createIcon(icons.collapseLists, 'Collapse lists', 'app-icon collapse-lists-icon'),
-        classes: [],
-
-        // onClick: 
-    });
-
-    listsHeader.append(listsHeading, collapseButton);
+    listsHeader.append(listsHeading);
     listsBody.append(listsHeader, listsContainer);
 
     // тут бы промпт заменить на что-то приятное

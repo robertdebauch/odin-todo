@@ -34,19 +34,3 @@ export function createButton({ text, icon, classes = [], onClick } = {}) {
 
     return button;
 }
-
-// export function renderActionButton(text) {
-//     const actionButton = document.createElement('div');
-//     actionButton.classList.add('btn');
-//     actionButton.classList.add('action-btn');
-
-//     const buttonText = document.createElement('span');
-//     buttonText.textContent = text;
-//     const buttonIcon = createIcon(
-//         icons.addIcon, 'Add Task Icon', 'app-icon add-task-icon'
-//     )
-
-//     actionButton.append(buttonIcon, buttonText);
-
-//     return actionButton;
-// }

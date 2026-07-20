@@ -80,7 +80,18 @@ function renderListElement(todoListData, app, menuManager) {
     tasksContainer.classList.add('tasks-container');
 
     if (todoListData.todos.length > 0) {
-        todoListData.todos.forEach(function (todo) {
+
+        const sortedTodos = todoListData.todos.slice().sort(function (a, b) {
+            if (a.completed === b.completed) {
+                return 0; // статусы одинаковые — не меняем порядок
+            } else if (a.completed) {
+                return 1; // a выполнена, b нет — a идёт вниз
+            } else {
+                return -1; // a не выполнена, b выполнена — a идёт вверх
+            }
+        });
+
+        sortedTodos.forEach(function (todo) {
 
             function handleToggle() {
                 console.log('Клик по чекбоксу! listID:', todoListData.id, 'todoID:', todo.id);
@@ -104,13 +115,18 @@ function renderListElement(todoListData, app, menuManager) {
                 app.updateTodoInList(todoListData.id, todo.id, fields);
             }
 
+            function handleChecklistToggle(checkboxID) {
+                app.toggleCheckboxInTodoList(todoListData.id, todo.id, checkboxID);
+            }
+
             const todoElement = renderTodoItem(
                 todo,
                 {
                     onToggle: handleToggle,
                     onPriority: handlePriority,
                     onDelete: handleDelete,
-                    onEdit: handleEdit
+                    onEdit: handleEdit,
+                    onChecklistToggle: handleChecklistToggle
                 },
                 menuManager);
 
@@ -139,11 +155,16 @@ function renderTodoItem(todoData, callbacks, menuManager) {
     const todoItem = document.createElement('div');
     todoItem.classList.add('todo-item');
 
-    const checkbox = document.createElement('input');
-    checkbox.type = 'checkbox';
-    checkbox.checked = todoData.completed;
-
-    checkbox.addEventListener('change', callbacks.onToggle);
+    const checkboxButton = createButton({
+        text: null,
+        icon: createIcon(
+            todoData.completed ? icons.taskCheckboxFilled : icons.taskCheckboxEmpty,
+            'Task checkbox',
+            'app-icon task-checkbox-icon'
+        ),
+        classes: ['task-checkbox-btn'],
+        onClick: callbacks.onToggle
+    });
 
     const title = document.createElement('span');
     title.textContent = todoData.title;
@@ -212,7 +233,39 @@ function renderTodoItem(todoData, callbacks, menuManager) {
 
 
     if (todoData.checklist && todoData.checklist.length > 0) {
-        // позже
+        const checklistContainer = document.createElement('div');
+        checklistContainer.classList.add('checklist-container');
+
+        todoData.checklist.forEach(function (checklistItem) {
+            const itemRow = document.createElement('div');
+            itemRow.classList.add('checklist-item');
+
+            if (checklistItem.checked) { 
+                itemRow.classList.add('completed');
+            }
+
+            const checkboxButton = createButton({
+                text: null,
+                icon: createIcon(
+                    checklistItem.checked ? icons.taskCheckboxFilled : icons.taskCheckboxEmpty,
+                    'Checklist item',
+                    'app-icon checklist-checkbox-icon',
+                ),
+                classes: ['checklist-checkbox-btn'],
+                onClick: function() {
+                    callbacks.onChecklistToggle(checklistItem.id);
+                }
+            });
+
+            const subTodoText = document.createElement('span');
+            subTodoText.classList.add('checklist-text');
+            subTodoText.textContent = checklistItem.text;
+
+            itemRow.append(checkboxButton, subTodoText);
+            checklistContainer.appendChild(itemRow);
+        });
+
+        todoBase.appendChild(checklistContainer);
     }
 
     const todoMenuElement = createButton({
@@ -256,7 +309,7 @@ function renderTodoItem(todoData, callbacks, menuManager) {
         menuManager.toggleMenu(todoMenuPanel);
     });
 
-    todoItem.append(checkbox, todoBase, priorityElement, todoMenuElement, todoMenuPanel);
+    todoItem.append(checkboxButton, todoBase, priorityElement, todoMenuElement, todoMenuPanel);
     return todoItem;
 }
 

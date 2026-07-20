@@ -69,15 +69,10 @@
   stroke: var(--accent);
 }
 
-.collapse-lists-icon svg,
 .check-list-icon svg,
 .add-todo-icon svg {
   width: 24px;
   height: 24px;
-}
-
-.collapse-lists-icon svg>* {
-  stroke: var(--blue-medium);
 }
 
 .calendar-icon svg {
@@ -100,4 +95,41 @@
 
 .poorest-btn:hover {
   background-color: var(--blue-lighter);
+}
+
+.priority-icon {
+  stroke: var(--blue-darker);
+  cursor: pointer;
+  transition: stroke 0.2s cubic-bezier(0.25, 1, 0.5, 1);
+}
+
+.priority-active path {
+  stroke: var(--important);
+}
+
+.priority-inactive {
+  stroke: var(--blue-darker);
+}
+
+.checklist-container {
+    margin-top: var(--step-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--step-1);
+}
+
+.checklist-item {
+    display: flex;
+    align-items: center;
+    gap: var(--step-2);
+}
+
+.checklist-text {
+    font-size: var(--step-3);
+    color: var(--light-1);
+}
+
+.checklist-item.completed .checklist-text {
+    text-decoration: line-through;
+    opacity: 0.6;
 }

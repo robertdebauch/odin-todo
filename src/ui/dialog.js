@@ -1,3 +1,5 @@
+
+
 import { icons, createIcon } from './icons.js';
 import { createButton } from './button.js';
 
@@ -68,6 +70,15 @@ export function showTodoDialog(todoData = null, options = {}) {
         }
     }
 
+    const todoTitleWrapper = document.createElement('div');
+    todoTitleWrapper.classList.add('todo-input-wrapper');
+
+    const todoTitleIcon = createIcon(
+        icons.editListName,
+        'Todo Title',
+        'app-icon todo-title-icon'
+    );
+
     const todoTitleInput = document.createElement('input');
     todoTitleInput.name = 'Todo Title'
     todoTitleInput.type = 'text';
@@ -79,6 +90,16 @@ export function showTodoDialog(todoData = null, options = {}) {
         field: 'title',
     });
 
+    todoTitleWrapper.append(todoTitleIcon, todoTitleInput);
+
+    const todoDefinitionWrapper = document.createElement('div');
+    todoDefinitionWrapper.classList.add('todo-input-wrapper');
+
+    const todoDefinitionIcon = createIcon(
+        icons.textArea,
+        'Todo Definition',
+        'app-icon todo-definition-icon'
+    );
 
     const todoDefinitionInput = document.createElement('textarea');
     todoDefinitionInput.name = 'Todo Definition';
@@ -90,21 +111,58 @@ export function showTodoDialog(todoData = null, options = {}) {
         field: 'definition',
     });
 
-    const todoPrioritySwitcher = document.createElement('input');
-    todoPrioritySwitcher.name = 'Todo Priority Switcher';
-    todoPrioritySwitcher.type = 'checkbox';
-    todoPrioritySwitcher.classList.add('todo-priority-switcher');
+    todoDefinitionWrapper.append(todoDefinitionIcon, todoDefinitionInput);
 
-    fillInput({
-        element: todoPrioritySwitcher,
-        field: 'priority',
-        callback: (value) => Boolean(value),
+    let isPriorityActive = false;
+    if (todoData && todoData.priority) {
+        isPriorityActive = true;
+    }
+
+    const todoPrioritySwitcher = createButton({
+        text: null, // только иконка
+        icon: createIcon(
+            icons.priority,
+            'Priority',
+            isPriorityActive ? 'app-icon priority-icon priority-active' : 'app-icon priority-icon priority-inactive'
+        ),
+        classes: ['priority-toggle-btn'],
+        onClick: function () {
+            isPriorityActive = !isPriorityActive;
+            const iconElement = todoPrioritySwitcher.querySelector('.priority-icon');
+            if (iconElement) {
+                if (isPriorityActive) {
+                    iconElement.classList.add('priority-active');
+                    iconElement.classList.remove('priority-inactive');
+                } else {
+                    iconElement.classList.add('priority-inactive');
+                    iconElement.classList.remove('priority-active');
+                }
+            }
+        }
     });
+
+    const priorityContainer = document.createElement('div');
+    priorityContainer.classList.add('priority-wrapper');
+    const priorityHint = document.createElement('span');
+    priorityHint.textContent = 'Toggle priority';
+    priorityContainer.append(priorityHint, todoPrioritySwitcher);
+
+
+    const todoDateWrapper = document.createElement('div');
+    todoDateWrapper.classList.add('todo-input-wrapper');
+
+    const todoDateIcon = createIcon(
+        icons.date,
+        'Todo Date',
+        'app-icon todo-date-icon'
+    );
 
     const todoDueDate = document.createElement('input');
     todoDueDate.name = 'Todo Due Date';
     todoDueDate.type = 'date';
     todoDueDate.classList.add('todo-dialog-date');
+
+    todoDateWrapper.append(todoDateIcon, todoDueDate);
 
     fillInput({
         element: todoDueDate,
@@ -119,6 +177,19 @@ export function showTodoDialog(todoData = null, options = {}) {
         }
     });
 
+    const dateAndPriority = document.createElement('div');
+    dateAndPriority.classList.add('date-priority-wrapper');
+    dateAndPriority.append(todoDateWrapper, priorityContainer);
+
+    const todoNotesWrapper = document.createElement('div');
+    todoNotesWrapper.classList.add('todo-input-wrapper');
+
+    const todoNotesIcon = createIcon(
+        icons.notes,
+        'Todo Notes',
+        'app-icon todo-notes-icon'
+    );
+
     const todoNotesInput = document.createElement('textarea');
     todoNotesInput.name = 'Todo Notes';
     todoNotesInput.placeholder = 'Some Notes About Your Todo';
@@ -129,13 +200,13 @@ export function showTodoDialog(todoData = null, options = {}) {
         field: 'notes'
     });
 
-
+    todoNotesWrapper.append(todoNotesIcon, todoNotesInput);
 
     const { buttonsContainer, cancelButton, saveButton } = createDialogButtons();
 
     dialog.append(
-        closeButton, dialogTitle, todoTitleInput, todoDefinitionInput,
-        todoPrioritySwitcher, todoDueDate, todoNotesInput, buttonsContainer
+        closeButton, dialogTitle, todoTitleWrapper, todoDefinitionWrapper,
+        dateAndPriority, todoNotesWrapper, buttonsContainer
     );
 
     overlay.append(dialog);
@@ -149,9 +220,10 @@ export function showTodoDialog(todoData = null, options = {}) {
     let listSelectElement = null;
     if (availableLists) {
         const selectContainer = document.createElement('div');
-        selectContainer.classList.add('dialog-select-container');
+        selectContainer.classList.add('todo-input-wrapper', 'select-container');
 
         listSelectElement = document.createElement('select');
+        listSelectElement.name = 'select';
         listSelectElement.classList.add('dialog-select');
 
         const defaultListOption = document.createElement('option');
@@ -166,8 +238,18 @@ export function showTodoDialog(todoData = null, options = {}) {
             listSelectElement.appendChild(option);
         });
 
-        selectContainer.appendChild(listSelectElement);
-        dialog.insertBefore(selectContainer, todoTitleInput);
+        // const todoSelectWrapper = document.createElement('div');
+        // todoSelectWrapper.classList.add('todo-input-wrapper');
+
+        const todoSelectIcon = createIcon(
+            icons.listSelect,
+            'Todo Select',
+            'app-icon todo-select-icon'
+        );
+        
+        selectContainer.append(todoSelectIcon, listSelectElement);
+        // todoSelectWrapper.append(todoSelectIcon, selectContainer);
+        dialog.insertBefore(selectContainer, todoTitleWrapper);
     }
 
     return new Promise(
@@ -186,7 +268,7 @@ export function showTodoDialog(todoData = null, options = {}) {
                     return;
                 }
                 const newDefinition = todoDefinitionInput.value.trim();
-                const newPriority = todoPrioritySwitcher.checked;
+                const newPriority = isPriorityActive;
                 const newDueDate = todoDueDate.value;
                 const newNotes = todoNotesInput.value.trim();
 
@@ -209,6 +291,7 @@ export function showTodoDialog(todoData = null, options = {}) {
                     },
                     listId: selectedListId,
                 }
+                closeDialog();
                 resolve(result);
 
             });
@@ -278,6 +361,7 @@ export function showListDialog(currentTitle = '') {
             saveButton.addEventListener('click', function () {
                 const newTitle = todoListTitleInput.value.trim();
                 if (newTitle !== '') {
+                    closeDialog();
                     resolve(newTitle);
                 } else {
                     alert('Title cannot be empty!');

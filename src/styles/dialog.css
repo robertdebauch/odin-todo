@@ -1,0 +1,181 @@
+/* dialog */
+
+.dialog-overlay {
+    /* position: absolute; */
+    position: fixed;
+    /* Вместо absolute, чтобы не скроллился вместе со страницей */
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    margin: 0 auto;
+    padding: var(--step-4);
+    width: 400px;
+    background-color: var(--blue-darker);
+
+    box-shadow: 2px 2px 20px -10px var(--blue-darker);
+}
+
+.todo-dialog {
+    display: flex;
+    /* flex-flow: row wrap; */
+    flex-direction: column;
+    gap: var(--step-2);
+}
+
+.dialog-overlay input,
+.dialog-overlay textarea,
+.dialog-overlay select {
+    appearance: none;
+    border: none;
+    font-size: var(--step-3);
+    padding: var(--step-1) var(--step-2);
+    background-color: var(--blue-medium);
+    color: var(--light-1);
+    font-family: 'PPMori', Arial, Helvetica, sans-serif;
+}
+
+.dialog-overlay textarea {
+    height: calc(var(--step-4) * 3);
+}
+
+.dialog-overlay input {
+    height: 20px;
+}
+
+.dialog-overlay input::placeholder,
+.dialog-overlay textarea::placeholder {
+    color: var(--light-1);
+    font-family: 'PPMori', Arial, Helvetica, sans-serif;
+}
+
+.dialog-overlay h3 {
+    color: var(--light-1);
+    font-size: var(--step-4);
+}
+
+.dialog-overlay .todo-input-wrapper {
+    display: flex;
+    gap: var(--step-2);
+}
+
+.todo-input-wrapper select {
+    flex: 100%;
+}
+
+.select-container::after {
+    content: "";
+    position: absolute;
+    /* top: 50%; */
+    transform: translateY(50%);
+    right: calc(var(--step-4) * 1.5);
+    pointer-events: none;
+    color: var(--light-1);
+
+    width: 1rem;
+    height: 1rem;
+
+    background-image: url("../icons/18_dropdown_down_icon.svg");
+    background-repeat: no-repeat;
+    background-position: center;
+    background-size: contain;
+}
+
+select option {
+    background-color: var(--accent);
+    color: var(--blue-darker);
+}
+
+.todo-input-wrapper textarea,
+.todo-input-wrapper input[type="text"] {
+    flex: 100%;
+}
+
+.todo-input-wrapper span {
+    stroke: var(--light-1);
+    margin-top: var(--step-1);
+}
+
+.todo-input-wrapper svg path {
+    stroke: var(--light-1);
+}
+
+.date-priority-wrapper {
+    display: flex;
+    align-items: center;
+    gap: var(--step-2);
+}
+
+.date-priority-wrapper>.priority-wrapper,
+.date-priority-wrapper .todo-input-wrapper {
+    flex: 50%;
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator {
+    background: none;
+
+    -webkit-mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>');
+    mask-image: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M19 4h-1V2h-2v2H8V2H6v2H5c-1.11 0-1.99.9-1.99 2L3 20c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V6c0-1.1-.9-2-2-2zm0 16H5V10h14v10zm0-12H5V6h14v2z"/></svg>');
+
+    background-color: var(--light-1);
+}
+
+.todo-input-wrapper input {
+    flex: 100%;
+}
+
+.priority-wrapper {
+    height: 20px;
+    display: flex;
+
+    justify-content: space-between;
+    color: var(--light-1);
+    font-size: var(--step-3);
+    padding: var(--step-1) var(--step-2);
+    background-color: var(--blue-medium);
+    gap: var(--step-1);
+}
+
+.dialog-buttons-container {
+    display: flex;
+    flex-direction: row;
+    gap: var(--step-2);
+    justify-content: end;
+}
+
+.dialog-overlay .btn {
+    align-self: flex-end;
+}
+
+.dialog-overlay .btn svg path {
+    stroke: var(--light-1);
+    cursor: pointer;
+}
+
+.priority-toggle-btn .priority-active path {
+    stroke: var(--important) !important;
+}
+
+.dialog-overlay .btn.priority-inactive path {
+    stroke: var(--light-1);
+}
+
+.dialog-buttons-container .btn {
+    background-color: var(--accent);
+    color: var(--blue-main);
+    font-weight: 700;
+    padding: var(--step-1) var(--step-2);
+
+    transition: background-color 0.15s, color 0.15s;
+}
+
+.dialog-buttons-container .btn:hover {
+    color: var(--accent);
+    background-color: var(--blue-main);
+}
+
+.dialog-overlay input:focus,
+.dialog-overlay textarea:focus,
+.dialog-overlay select:focus {
+    border-bottom: 2px solid var(--accent);
+    outline: none;
+}

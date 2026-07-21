@@ -23,7 +23,8 @@ export function renderMainContent(main, todoListsData, app) {
         return;
     }
 
-    todoListsData.forEach((list) => {
+    const listsToRender = todoListsData.slice().reverse();
+    listsToRender.forEach((list) => {
         const fullListData = app.getTodoListsData(list.id);
         const listElement = renderListElement(fullListData, app, menuManager);
         listsGrid.appendChild(listElement);
@@ -42,18 +43,28 @@ function renderListElement(todoListData, app, menuManager) {
     const listHeaderText = document.createElement('h2');
     listHeaderText.textContent = todoListData.title;
 
+    // ! Забыл?
     const editListButton = createButton({
         text: null,
         icon: createIcon(icons.editListName, 'Edit list name', 'app-icon edit-list-icon'),
         classes: [],
-        // onClick: ???
+        onClick: function () {
+            const newTitle = prompt('Введите новое название списка:', todoListData.title);
+            if (newTitle && newTitle.trim() !== '') {
+                app.updateTodoListTitle(todoListData.id, newTitle.trim());
+            }
+        }
     });
 
     const deleteListButton = createButton({
         text: null,
         icon: createIcon(icons.trash, 'Delete list', 'app-icon delete-list-icon'),
         classes: [],
-        // onClick: ???
+        onClick: function () {
+            if (confirm('Удалить список и все задачи в нём?')) {
+                app.removeTodoList(todoListData.id);
+            }
+        }
     });
 
     const listButtonPanel = document.createElement('div');
@@ -111,12 +122,23 @@ function renderListElement(todoListData, app, menuManager) {
                 app.removeTodoFromList(todoListData.id, todo.id);
             }
 
-            function handleEdit(fields) {
-                app.updateTodoInList(todoListData.id, todo.id, fields);
+            function handleEdit(fields, listId) {
+                if (listId !== todoListData.id) {
+                    // Задача перенесена в другой список
+                    app.removeTodoFromList(todoListData.id, todo.id);
+                    app.addTodoToList(listId, fields);
+                } else {
+                    // Обычное обновление
+                    app.updateTodoInList(todoListData.id, todo.id, fields);
+                }
             }
 
             function handleChecklistToggle(checkboxID) {
                 app.toggleCheckboxInTodoList(todoListData.id, todo.id, checkboxID);
+            }
+
+            function handleAddChecklistItem(text) {
+                app.addCheckboxToTodoInList(todoListData.id, todo.id, text);
             }
 
             const todoElement = renderTodoItem(
@@ -126,9 +148,11 @@ function renderListElement(todoListData, app, menuManager) {
                     onPriority: handlePriority,
                     onDelete: handleDelete,
                     onEdit: handleEdit,
-                    onChecklistToggle: handleChecklistToggle
+                    onChecklistToggle: handleChecklistToggle,
+                    onAddChecklistItem: handleAddChecklistItem,
+                    currentListId: todoListData.id
                 },
-                menuManager);
+                menuManager, app);
 
             tasksContainer.appendChild(todoElement);
         });
@@ -146,7 +170,7 @@ function renderListElement(todoListData, app, menuManager) {
 }
 
 // доработать в будущем, пока просто базовая задача
-function renderTodoItem(todoData, callbacks, menuManager) {
+function renderTodoItem(todoData, callbacks, menuManager, app) {
 
 
     const todoBase = document.createElement('div');
@@ -240,7 +264,7 @@ function renderTodoItem(todoData, callbacks, menuManager) {
             const itemRow = document.createElement('div');
             itemRow.classList.add('checklist-item');
 
-            if (checklistItem.checked) { 
+            if (checklistItem.checked) {
                 itemRow.classList.add('completed');
             }
 
@@ -252,7 +276,7 @@ function renderTodoItem(todoData, callbacks, menuManager) {
                     'app-icon checklist-checkbox-icon',
                 ),
                 classes: ['checklist-checkbox-btn'],
-                onClick: function() {
+                onClick: function () {
                     callbacks.onChecklistToggle(checklistItem.id);
                 }
             });
@@ -290,14 +314,16 @@ function renderTodoItem(todoData, callbacks, menuManager) {
         text: 'Edit',
         icon: null,
         classes: ['poorest-btn'],
-        onClick: callbacks.onEdit
-    });
-
-    editTodoButton.addEventListener('click', async function () {
-        const result = await showTodoDialog(todoData);
-
-        if (result && result.fields) {
-            callbacks.onEdit(result.fields);
+        onClick: async function () {
+            const lists = app.getTodoListsData(); // app теперь доступен
+            const result = await showTodoDialog(todoData, {
+                availableLists: lists,
+                currentListId: callbacks.currentListId // нужно его где-то взять
+            });
+            if (result && result.fields) {
+                const { fields, listId } = result;
+                callbacks.onEdit(fields, listId);
+            }
         }
     });
 

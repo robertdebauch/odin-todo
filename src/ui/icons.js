@@ -17,6 +17,7 @@ import list_select_icon from '../icons/16_list_select_icon.svg?raw';
 import notes_icon from '../icons/17_notes.svg?raw';
 import drop_down_icon from '../icons/18_dropdown_down_icon.svg?raw'; 
 import drop_up_icon from '../icons/19_dropdown_up_icon.svg?raw';
+import remove_checklist from '../icons/20_remove_checklist_icon.svg?raw';
 
 
 //
@@ -39,6 +40,7 @@ export const icons = {
     listSelect: list_select_icon,
     notes: notes_icon,
     drowdown: drop_down_icon,
+    removeChecklist: remove_checklist,
 };
 
 

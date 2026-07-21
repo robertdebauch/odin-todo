@@ -62,12 +62,16 @@
     flex: 100%;
 }
 
+.select-container {
+    position: relative;
+}
+
 .select-container::after {
     content: "";
     position: absolute;
-    /* top: 50%; */
-    transform: translateY(50%);
-    right: calc(var(--step-4) * 1.5);
+    top: 50%;
+    transform: translateY(-50%);
+    right: var(--step-2);
     pointer-events: none;
     color: var(--light-1);
 
@@ -178,4 +182,27 @@ input[type="date"]::-webkit-calendar-picker-indicator {
 .dialog-overlay select:focus {
     border-bottom: 2px solid var(--accent);
     outline: none;
+}
+
+.dialog-checklist-section {
+    margin-top: var(--step-2);
+    display: flex;
+    flex-direction: column;
+    gap: var(--step-1);
+}
+
+.checklist-item-row {
+    display: flex;
+    align-items: center;
+    gap: var(--step-2);
+}
+
+.checklist-add-row {
+    display: flex;
+    gap: var(--step-2);
+    margin-top: var(--step-1);
+}
+
+.checklist-add-input {
+    flex: 1;
 }

@@ -202,11 +202,94 @@ export function showTodoDialog(todoData = null, options = {}) {
 
     todoNotesWrapper.append(todoNotesIcon, todoNotesInput);
 
+
+    let currentChecklist = [];
+    if (todoData && todoData.checklist) {
+        currentChecklist = todoData.checklist.map(function (item) {
+            return {
+                id: item.id,
+                text: item.text,
+                checked: item.checked
+            };
+        });
+    }
+
+    const checklistSection = document.createElement('div');
+    checklistSection.classList.add('dialog-checklist-section');
+
+    const checklistTitle = document.createElement('h4');
+    checklistTitle.textContent = 'Checklist'; // может это и лишнее
+    checklistSection.appendChild(checklistTitle);
+
+    const checklistItemsContainer = document.createElement('div');
+    checklistItemsContainer.classList.add('checklist-items-container');
+    checklistSection.appendChild(checklistItemsContainer);
+
+    function renderChecklistItems() {
+        checklistItemsContainer.innerHTML = '';
+
+        currentChecklist.forEach(function (item, index) {
+            const itemRow = document.createElement('div');
+            itemRow.classList.add('checklist-item-row');
+
+            const textSpan = document.createElement('span');
+            textSpan.textContent = item.text;
+            textSpan.classList.add('checklist-item-text');
+
+            const deleteChecklistButton = createButton({
+                text: null,
+                icon: createIcon(icons.removeChecklist, 'Remove ChecklistItem', 'app-icon checklist-remove-icon'),
+                classes: ['checklist-remove-btn'],
+                onClick: function () {
+                    currentChecklist.splice(index, 1);
+                    renderChecklistItems();
+                }
+            });
+
+            itemRow.append(textSpan, deleteChecklistButton);
+            checklistItemsContainer.appendChild(itemRow);
+        });
+
+        const addItemRow = document.createElement('div');
+        addItemRow.classList.add('checklist-added-row');
+
+        const addInput = document.createElement('input');
+        addInput.type = 'text';
+        addInput.name = 'new_checklist_item';
+        addInput.placeholder = 'New checklist item';
+        addInput.classList.add('new-checklist-input');
+
+        const addChecklistButton = createButton({
+            text: 'Add',
+            icon: null,
+            classes: ['checklist-add-btn'],
+            onClick: function () {
+                const text = addInput.value.trim();
+
+                if (text !== '') {
+                    currentChecklist.push({
+                        id: crypto.randomUUID(),
+                        text: text,
+                        checked: false
+                    });
+
+                    addInput.value = '';
+                    renderChecklistItems();
+                }
+            }
+        });
+
+        addItemRow.append(addInput, addChecklistButton);
+        checklistItemsContainer.appendChild(addItemRow);
+    }
+
+    renderChecklistItems();
+
     const { buttonsContainer, cancelButton, saveButton } = createDialogButtons();
 
     dialog.append(
         closeButton, dialogTitle, todoTitleWrapper, todoDefinitionWrapper,
-        dateAndPriority, todoNotesWrapper, buttonsContainer
+        dateAndPriority, todoNotesWrapper, checklistSection, buttonsContainer
     );
 
     overlay.append(dialog);
@@ -238,15 +321,16 @@ export function showTodoDialog(todoData = null, options = {}) {
             listSelectElement.appendChild(option);
         });
 
-        // const todoSelectWrapper = document.createElement('div');
-        // todoSelectWrapper.classList.add('todo-input-wrapper');
+        if (options.currentListId) {
+            listSelectElement.value = options.currentListId;
+        }
 
         const todoSelectIcon = createIcon(
             icons.listSelect,
             'Todo Select',
             'app-icon todo-select-icon'
         );
-        
+
         selectContainer.append(todoSelectIcon, listSelectElement);
         // todoSelectWrapper.append(todoSelectIcon, selectContainer);
         dialog.insertBefore(selectContainer, todoTitleWrapper);
@@ -288,6 +372,7 @@ export function showTodoDialog(todoData = null, options = {}) {
                         priority: newPriority,
                         dueDate: newDueDate,
                         notes: newNotes,
+                        checklist: currentChecklist
                     },
                     listId: selectedListId,
                 }

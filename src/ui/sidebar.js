@@ -84,11 +84,10 @@ export function updateSidebarData(sidebar, todoListsData) {
     listsContainer.innerHTML = '';
 
     // наполнение
-    todoListsData.forEach((list) => {
-        const listItem = renderListItem(list.title);
-
-        // пока без событий
-        listsContainer.appendChild(listItem);
+    const listsToRender = todoListsData.slice().reverse();
+    listsToRender.forEach(function (list) {
+        const listElement = renderListItem(list.title);
+        listsContainer.appendChild(listElement);
     });
 }
 

@@ -3,7 +3,7 @@ import appLogo from '../todo_app_logo.svg';
 import { icons, createIcon } from './icons.js';
 import { showTodoDialog, showListDialog } from './dialog.js';
 
-export function createSidebarStructure(sidebar, app) {
+export function createSidebarStructure(sidebar, app, onUIChange) {
     sidebar.innerHTML = "";
 
     const header = document.createElement('div');
@@ -14,9 +14,6 @@ export function createSidebarStructure(sidebar, app) {
     logo.id = "logo";
     header.append(logo);
 
-    // после header
-
-    // а тут нужно ПО ДРУГОМУ, с выбором списка вообще-то. это требует изменения dialog.js
     const addTaskButton = createButton({
         text: 'Add New Todo',
         icon: createIcon(icons.addIcon, 'Add New Todo', 'app-icon add-todo-icon'),
@@ -30,13 +27,11 @@ export function createSidebarStructure(sidebar, app) {
             }
         }
     });
+    addTaskButton.id = 'add-todo-meta-btn';
 
-
-    // панель со списками
     const panel = document.createElement('div');
     panel.id = "panel";
 
-    // заголовок раздела списков
     const listsHeader = document.createElement('div');
     listsHeader.classList.add('lists-header');
 
@@ -44,7 +39,6 @@ export function createSidebarStructure(sidebar, app) {
     listsHeading.textContent = 'Your to-do lists';
     listsHeading.classList.add('lists-heading');
 
-    // dynamo-контейнер
     const listsContainer = document.createElement('div');
     listsContainer.id = "lists";
 
@@ -54,7 +48,6 @@ export function createSidebarStructure(sidebar, app) {
     listsHeader.append(listsHeading);
     listsBody.append(listsHeader, listsContainer);
 
-    // тут бы промпт заменить на что-то приятное
     const addListButton = createButton({
         text: 'Add New List',
         icon: createIcon(icons.poorAddIcon, 'Add List Icon', 'app-icon poor-add-list'),
@@ -74,42 +67,60 @@ export function createSidebarStructure(sidebar, app) {
     sidebar.append(header, addTaskButton, panel);
 }
 
-export function updateSidebarData(sidebar, todoListsData) {
+export function updateSidebarData(sidebar, todoListsData, hiddenLists, onUIChange) {
     const listsContainer = sidebar.querySelector("#lists");
     if (!listsContainer) {
         return;
     }
 
-    // очистка
+    const metaButton = document.getElementById('add-todo-meta-btn');
+    if (metaButton) {
+        if (todoListsData.length === 0) {
+            metaButton.disabled = true;
+            metaButton.classList.add('btn-disabled');
+        } else {
+            metaButton.disabled = false;
+            metaButton.classList.remove('btn-disabled');
+        }
+    }
+
     listsContainer.innerHTML = '';
 
-    // наполнение
     const listsToRender = todoListsData.slice().reverse();
     listsToRender.forEach(function (list) {
-        const listElement = renderListItem(list.title);
+        const listElement = renderListItem(list, hiddenLists, onUIChange);
         listsContainer.appendChild(listElement);
     });
 }
 
 
-function renderListItem(title) {
-    const list = document.createElement('div');
-    list.classList.add('list-item');
+function renderListItem(list, hiddenLists, onUIChange) {
+    const listElement = document.createElement('div');
+    listElement.classList.add('list-item');
 
-    const checkIcon = createButton({
+    const isHidden = hiddenLists[list.id] === true;
+
+    const eyeButton = createButton({
         text: null,
-        icon: createIcon(icons.listCheckboxEmpty, 'Empty Checklist Icon', 'app-icon check-list-icon'),
+        icon: createIcon(
+            isHidden ? icons.hideList : icons.showList,
+            isHidden ? 'Show list' : 'Hide list',
+            'app-icon list-visibility-icon'
+        ),
         classes: [],
-        // onClick: 
+        onClick: function () {
+            if (isHidden) {
+                delete hiddenLists[list.id];
+            } else {
+                hiddenLists[list.id] = true;
+            }
+            onUIChange();
+        }
     });
 
-    // здесь надо как-то интегрировать unchecked и checked 
-
     const listTitle = document.createElement('div');
+    listTitle.textContent = `${list.title} (${list.taskCount})`
 
-    // createTodoList(title); забыл как!
-    listTitle.textContent = title;
-
-    list.append(checkIcon, listTitle);
-    return list;
+    listElement.append(eyeButton, listTitle);
+    return listElement;
 }

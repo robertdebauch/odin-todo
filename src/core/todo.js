@@ -22,7 +22,13 @@ export function createToDoItem(fields) {
         dueDate: parsedDueDate,
         notes: fields.notes || "",
         completed: false,
-        checklist: [],
+        checklist: (fields.checklist || []).map(function (item) {
+            const checkbox = createChecklistItem(item.text);
+            if (item.checked) {
+                checkbox.toggleCheckbox();
+            }
+            return checkbox;
+        })
     }
 
     return {
@@ -66,11 +72,16 @@ export function createToDoItem(fields) {
             if (newFields.completed !== undefined) {
                 todoData.completed = newFields.completed;
             }
+            if (newFields.checklist !== undefined) {
+                todoData.checklist = newFields.checklist.map(function (item) {
+                    const checkbox = createChecklistItem(item.text);
+                    if (item.checked) {
+                        checkbox.toggleCheckbox();
+                    }
+                    return checkbox;
+                });
+            }
         },
-
-        // checkStatus() {
-        //     return todoData.completed; <- можно и так ссылаться, переписать в todoList.js
-        // },
 
         toggleTodoStatus() {
             todoData.completed = !todoData.completed;

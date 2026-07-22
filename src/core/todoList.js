@@ -30,7 +30,7 @@ export function createToDoList(initialTitle) {
         },
 
         addTodo(fields) {
-            const newTodo = createToDoItem(fields); // работает по всем полям
+            const newTodo = createToDoItem(fields); 
             todos.push(newTodo);
             notify();
             return newTodo.id;
@@ -40,7 +40,7 @@ export function createToDoList(initialTitle) {
             const index = todos.findIndex(item => todoTargetFinder(item, todoID));
 
             if (index !== -1) {
-                todos.splice(index, 1); // простое удаление
+                todos.splice(index, 1); 
                 notify();
             }
         },

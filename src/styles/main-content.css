@@ -13,25 +13,8 @@
   flex-wrap: nowrap;
   overflow: scroll hidden;
 
-  /* scroll-snap-type: proximity;
-  cursor: grab;
-  user-select: none;
-  white-space: nowrap;  */
-  /* -ms-overflow-style: none; */
-  /* scrollbar-width: none; */
-
   gap: var(--step-2);
 }
-
-/* #lists-grid:active {
-  cursor: grabbing;
-} */
-
-/* #lists-grid::-webkit-scrollbar {
-  display: none;
-} */
-
-/* placeholder for empty list */
 
 .lists-placeholder {
   border: 1px solid var(--blue-light);
@@ -50,8 +33,6 @@
 
 .lists-placeholder>img {
   max-width: 480px;
-  clip-path: ellipse(240px 180px);
-  mix-blend-mode: multiply;
 }
 
 .lists-placeholder>div>span {
@@ -214,4 +195,35 @@
   flex-direction: column;
   min-width: 120px;
   box-shadow: 1px 1px 24px -12px var(--blue-main);
+}
+
+#lists-grid {
+    display: flex;
+    overflow-x: auto;
+    overflow-y: hidden;
+    -webkit-overflow-scrolling: touch;
+    
+    cursor: default;
+    
+    scrollbar-width: auto; 
+}
+
+#lists-grid::-webkit-scrollbar {
+    height: 96px; 
+}
+
+#lists-grid::-webkit-scrollbar-track {
+    background: var(--blue-darker); 
+}
+
+#lists-grid::-webkit-scrollbar-thumb {
+    background-color: var(--accent);
+    border: 14px solid transparent;
+    background-clip: content-box;
+    box-shadow: inset 4px 4px 4px -2px var(--blue-darker);
+    min-width: 80px; 
+}
+
+#lists-grid::-webkit-scrollbar-thumb:hover {
+    background-color: var(--blue-main);
 }

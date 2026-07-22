@@ -48,8 +48,6 @@ export function showTodoDialog(todoData = null, options = {}) {
         dialogTitle.textContent = 'New Todo';
     }
 
-    // dialog elements
-
     function fillInput({
         data = todoData,
         element,
@@ -65,7 +63,7 @@ export function showTodoDialog(todoData = null, options = {}) {
         if (element.type === 'checkbox') {
             element.checked = Boolean(value);
         } else {
-            // можно (value === null || value === undefined) ? '' : value
+            
             element.value = value ?? '';
         }
     }
@@ -119,7 +117,7 @@ export function showTodoDialog(todoData = null, options = {}) {
     }
 
     const todoPrioritySwitcher = createButton({
-        text: null, // только иконка
+        text: null, 
         icon: createIcon(
             icons.priority,
             'Priority',
@@ -193,7 +191,7 @@ export function showTodoDialog(todoData = null, options = {}) {
     const todoNotesInput = document.createElement('textarea');
     todoNotesInput.name = 'Todo Notes';
     todoNotesInput.placeholder = 'Some Notes About Your Todo';
-    todoNotesInput.classList.add('todo-dialog-textarea'); // может другой? пока не знаю
+    todoNotesInput.classList.add('todo-dialog-textarea'); 
 
     fillInput({
         element: todoNotesInput,
@@ -218,7 +216,7 @@ export function showTodoDialog(todoData = null, options = {}) {
     checklistSection.classList.add('dialog-checklist-section');
 
     const checklistTitle = document.createElement('h4');
-    checklistTitle.textContent = 'Checklist'; // может это и лишнее
+    checklistTitle.textContent = 'Checklist'; 
     checklistSection.appendChild(checklistTitle);
 
     const checklistItemsContainer = document.createElement('div');
@@ -332,7 +330,7 @@ export function showTodoDialog(todoData = null, options = {}) {
         );
 
         selectContainer.append(todoSelectIcon, listSelectElement);
-        // todoSelectWrapper.append(todoSelectIcon, selectContainer);
+        
         dialog.insertBefore(selectContainer, todoTitleWrapper);
     }
 
@@ -341,7 +339,7 @@ export function showTodoDialog(todoData = null, options = {}) {
 
             cancelButton.addEventListener('click', function () {
                 closeDialog();
-                resolve(null); // отменяем и даём null
+                resolve(null); 
             });
 
 
@@ -402,7 +400,7 @@ export function showListDialog(currentTitle = '') {
         text: null,
         icon: createIcon(icons.closeDialog, 'Close Dialog Window', 'app-icon close-dialog-icon'),
         classes: [],
-        // onClick: 
+        
     });
 
     const dialogTitle = document.createElement('h3')
@@ -440,7 +438,7 @@ export function showListDialog(currentTitle = '') {
 
             cancelButton.addEventListener('click', function () {
                 closeDialog();
-                resolve(null); // отменяем и даём null
+                resolve(null); 
             });
 
             saveButton.addEventListener('click', function () {

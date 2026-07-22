@@ -2,34 +2,45 @@ import { createButton } from './button.js';
 
 import { formatDueDate, tooLate } from "../formatters.js";
 import { createMenuManager } from './menuManager.js';
-import { showTodoDialog } from './dialog.js';
+import { showTodoDialog, showListDialog } from './dialog.js';
+
 
 import emptyTask from '../img/empty_task.svg';
 import placeholderImage from '../img/placeholder.png';
 
 import { icons, createIcon } from './icons.js';
 
-export function renderMainContent(main, todoListsData, app) {
-    main.innerHTML = "";
-    const listsGrid = document.createElement('div');
-    listsGrid.id = 'lists-grid';
 
+export function updateMainContent(main, todoListsData, app, hiddenLists) {
+    main.innerHTML = '';
     const menuManager = createMenuManager();
 
     if (todoListsData.length === 0) {
-        const emptyGrid = renderEmptyListsGrid();
-        listsGrid.appendChild(emptyGrid);
-        main.appendChild(listsGrid);
+        const emptyGrid = renderEmptyListsGrid(app);
+        main.appendChild(emptyGrid);
         return;
     }
 
-    const listsToRender = todoListsData.slice().reverse();
-    listsToRender.forEach((list) => {
+    const visibleLists = todoListsData.filter(function (list) {
+        return !hiddenLists[list.id];
+    });
+
+    if (visibleLists.length === 0) {
+        const hiddenMessage = document.createElement('div');
+        hiddenMessage.classList.add('empty-state');
+        hiddenMessage.textContent = 'All lists are hidden';
+        main.appendChild(hiddenMessage);
+        return;
+    }
+
+    const listsGrid = document.createElement('div');
+    listsGrid.id = 'lists-grid';
+    const listsToRender = visibleLists.slice().reverse();
+    listsToRender.forEach(function (list) {
         const fullListData = app.getTodoListsData(list.id);
         const listElement = renderListElement(fullListData, app, menuManager);
         listsGrid.appendChild(listElement);
     });
-
     main.appendChild(listsGrid);
 }
 
@@ -43,7 +54,6 @@ function renderListElement(todoListData, app, menuManager) {
     const listHeaderText = document.createElement('h2');
     listHeaderText.textContent = todoListData.title;
 
-    // ! Забыл?
     const editListButton = createButton({
         text: null,
         icon: createIcon(icons.editListName, 'Edit list name', 'app-icon edit-list-icon'),
@@ -94,11 +104,11 @@ function renderListElement(todoListData, app, menuManager) {
 
         const sortedTodos = todoListData.todos.slice().sort(function (a, b) {
             if (a.completed === b.completed) {
-                return 0; // статусы одинаковые — не меняем порядок
+                return 0;
             } else if (a.completed) {
-                return 1; // a выполнена, b нет — a идёт вниз
+                return 1;
             } else {
-                return -1; // a не выполнена, b выполнена — a идёт вверх
+                return -1;
             }
         });
 
@@ -124,11 +134,11 @@ function renderListElement(todoListData, app, menuManager) {
 
             function handleEdit(fields, listId) {
                 if (listId !== todoListData.id) {
-                    // Задача перенесена в другой список
+                    
                     app.removeTodoFromList(todoListData.id, todo.id);
                     app.addTodoToList(listId, fields);
                 } else {
-                    // Обычное обновление
+                   
                     app.updateTodoInList(todoListData.id, todo.id, fields);
                 }
             }
@@ -169,7 +179,7 @@ function renderListElement(todoListData, app, menuManager) {
     return listElement;
 }
 
-// доработать в будущем, пока просто базовая задача
+
 function renderTodoItem(todoData, callbacks, menuManager, app) {
 
 
@@ -242,7 +252,7 @@ function renderTodoItem(todoData, callbacks, menuManager, app) {
         text: null,
         icon: createIcon(icons.priority, 'Priority Marker Icon', 'app-icon priority-icon'),
         classes: [],
-        // onClick: handlePriorityToggle
+        
     });
 
     if (todoData.priority) {
@@ -296,7 +306,7 @@ function renderTodoItem(todoData, callbacks, menuManager, app) {
         text: null,
         icon: createIcon(icons.taskMenu, 'Todo Menu Icon', 'app-icon todo-menu-icon'),
         classes: [],
-        // onClick: handlePriorityToggle
+        
     });
 
     const todoMenuPanel = document.createElement('div');
@@ -315,10 +325,10 @@ function renderTodoItem(todoData, callbacks, menuManager, app) {
         icon: null,
         classes: ['poorest-btn'],
         onClick: async function () {
-            const lists = app.getTodoListsData(); // app теперь доступен
+            const lists = app.getTodoListsData(); 
             const result = await showTodoDialog(todoData, {
                 availableLists: lists,
-                currentListId: callbacks.currentListId // нужно его где-то взять
+                currentListId: callbacks.currentListId 
             });
             if (result && result.fields) {
                 const { fields, listId } = result;
@@ -339,9 +349,9 @@ function renderTodoItem(todoData, callbacks, menuManager, app) {
     return todoItem;
 }
 
-// почти одинаковые функции, можно параметрами
 
-function renderEmptyListsGrid() {
+
+function renderEmptyListsGrid(app) {
     const listsPlaceholder = document.createElement('div');
     listsPlaceholder.classList.add('lists-placeholder');
 
@@ -351,17 +361,18 @@ function renderEmptyListsGrid() {
 
     const placeholderInfo = document.createElement('div');
     const placeholderText = document.createElement('span');
-    placeholderText.textContent = "Списков нет, создайте первый";
-
-    // const placeholderButton = renderActionButton('Создать список');
-    // placeholderButton.classList.add('lists-placeholder-button');
+    placeholderText.textContent = "There are no lists, create the first one";
 
     const placeholderButton = createButton({
         text: 'Create New List',
         icon: createIcon(icons.addIcon, 'Add New Todo', 'app-icon add-todo-icon'),
         classes: ['action-btn'],
-
-        // onClick: 
+        onClick: async function () {
+            const newTitle = await showListDialog('');
+            if (newTitle) {
+                app.createTodoList(newTitle);
+            }
+        }
     });
 
     placeholderInfo.append(placeholderText, placeholderButton);
@@ -382,7 +393,7 @@ function renderEmptyListItem() {
 
     const placeholderText = document.createElement('span');
     placeholderText.classList.add('tasks-placeholder-text');
-    placeholderText.textContent = "Задач нет, создайте первую";
+    placeholderText.textContent = "There are no tasks, create the first one";
 
     placeholderInfo.append(placeholderText);
     tasksPlaceholder.append(tasksPlaceholderImage, placeholderInfo);

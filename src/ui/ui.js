@@ -1,11 +1,10 @@
 import { createSidebarStructure, updateSidebarData } from './sidebar.js';
-import { renderMainContent } from './main-content.js';
+import { updateMainContent } from './main-content.js';
 import '../styles/sidebar.css';
 import '../styles/main-content.css';
 import '../styles/dialog.css';
 
 
-// import { icons, createIcon } from './icons.js';
 
 export function initUI(app) {
     const appContainer = document.querySelector('#app');
@@ -15,15 +14,17 @@ export function initUI(app) {
         return;
     }
 
+    const hiddenLists = {};
+
     createLayout(appContainer);
 
-    // берём созданный sidebar
+
     const sidebar = document.querySelector('#sidebar');
-    // заполняем
+
     createSidebarStructure(sidebar, app);
-    
+
     function render() {
-        refreshLayout(appContainer, app)
+        refreshLayout(appContainer, app, hiddenLists)
     }
 
     app.onChange(render);
@@ -32,19 +33,19 @@ export function initUI(app) {
 }
 
 function createLayout(container) {
-    // параметр указывает на элемент, с которым мы работаем
+
     container.innerHTML = "";
 
     const sidebar = document.createElement("aside");
     sidebar.id = "sidebar";
-    
+
     const main = document.createElement("main");
     main.id = "main-content";
 
     container.append(sidebar, main);
 }
 
-function refreshLayout(container, app) {
+function refreshLayout(container, app, hiddenLists) {
     const sidebar = document.querySelector('#sidebar');
     const main = document.querySelector('#main-content');
     const todoListsData = app.getTodoListsData();
@@ -53,7 +54,12 @@ function refreshLayout(container, app) {
         return;
     }
 
-    updateSidebarData(sidebar, todoListsData);
-    renderMainContent(main, todoListsData, app);
-   
+    function onUIChange() {
+        refreshLayout(container, app, hiddenLists);
+    }
+
+    updateSidebarData(sidebar, todoListsData, hiddenLists, onUIChange);
+
+    updateMainContent(main, todoListsData, app, hiddenLists);
+
 }

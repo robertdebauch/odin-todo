@@ -13,14 +13,13 @@ export function createApp() {
     function findTodoListByID(todoListID) {
         return todoLists.find(function (todoList) {
             return todoList.id === todoListID;
-        }) || null; // а надо ли?
+        }) || null; 
     }
 
     return {
 
         createTodoList(title) {
 
-            // если title не соответствует условиям
             if (!title || title.trim() === "") {
                 return null;
             }
@@ -50,7 +49,7 @@ export function createApp() {
 
             if (todoList) {
                 const todoID = todoList.addTodo(todoFields);
-                // notify вызывается из todoList.js
+                
                 return todoID;
             }
             return null;
@@ -60,7 +59,7 @@ export function createApp() {
             const todoList = findTodoListByID(todoListID);
             if (todoList) {
                 todoList.removeTodo(todoID);
-                // notify вызывается из todoList.js
+              
             }
         },
 
@@ -68,7 +67,7 @@ export function createApp() {
             const todoList = findTodoListByID(todoListID);
             if (todoList) {
                 todoList.toggleTodo(todoID);
-                // notify вызывается из todoList.js
+                
             }
         },
 
@@ -76,7 +75,7 @@ export function createApp() {
             const todoList = findTodoListByID(todoListID);
             if (todoList) {
                 todoList.updateTodo(todoID, newFields);
-                // notify вызывается из todoList.js
+                
             }
         },
 
@@ -120,9 +119,11 @@ export function createApp() {
             }
 
             return todoLists.map(function (todoList) {
+                const listData = todoList.getTodoListData(); 
                 return {
                     id: todoList.id,
-                    title: todoList.getTitle()
+                    title: todoList.getTitle(),
+                    taskCount: listData.todos.length
                 };
             });
         },

@@ -1,9 +1,6 @@
 import { icons, createIcon } from './icons.js';
 
 
-
-// иконка получается функцией сразу
-
 export function createButton({ text, icon, classes = [], onClick } = {}) {
     const button = document.createElement('div');
     

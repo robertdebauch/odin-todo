@@ -1,9 +1,7 @@
 /* dialog */
 
 .dialog-overlay {
-    /* position: absolute; */
     position: fixed;
-    /* Вместо absolute, чтобы не скроллился вместе со страницей */
     top: 50%;
     left: 50%;
     transform: translate(-50%, -50%);
@@ -167,6 +165,7 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     background-color: var(--accent);
     color: var(--blue-main);
     font-weight: 700;
+    margin-top: var(--step-4);
     padding: var(--step-1) var(--step-2);
 
     transition: background-color 0.15s, color 0.15s;
@@ -191,18 +190,41 @@ input[type="date"]::-webkit-calendar-picker-indicator {
     gap: var(--step-1);
 }
 
-.checklist-item-row {
+h4 {
+    color: var(--light-1);
+    height: var(--step-2);
+}
+
+.checklist-items-container {
     display: flex;
-    align-items: center;
+    flex-direction: column;
     gap: var(--step-2);
 }
 
-.checklist-add-row {
+.checklist-item-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--step-2);
+
+    padding-bottom: var(--step-1);
+    border-bottom: 1px solid var(--light-1);
+}
+
+.checklist-added-row {
     display: flex;
     gap: var(--step-2);
     margin-top: var(--step-1);
 }
 
-.checklist-add-input {
+.new-checklist-input {
     flex: 1;
+}
+
+.checklist-item-text {
+    color: var(--light-1);
+}
+
+.checklist-text {
+    color: var(--blue-darker);
 }
